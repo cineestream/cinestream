@@ -75,18 +75,52 @@
       gap: 10px;
       cursor: pointer;
       user-select: none;
+      transition: gap 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .brand-logo.logo-collapsed {
+      gap: 0px;
+    }
+    .brand-logo.no-anim,
+    .brand-logo.no-anim .brand-wordmark-wrap {
+      transition: none !important;
     }
 
     .brand-logo svg {
       width: 38px;
       height: 38px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+    }
+    .brand-logo.logo-absorb svg {
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 12px rgba(245, 197, 24, 0.55));
+    }
+
+    .brand-wordmark-wrap {
+      overflow: hidden;
+      max-width: 220px;
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      transform-origin: left center;
+      transition:
+        max-width 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.52s ease,
+        transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .brand-logo.logo-collapsed .brand-wordmark-wrap {
+      max-width: 0px;
+      opacity: 0;
+      transform: translateX(-28px) scale(0.72);
+      pointer-events: none;
     }
 
     .brand-wordmark {
       font-size: 1.35rem;
       font-weight: 900;
       letter-spacing: 0.6px;
+      white-space: nowrap;
     }
     .c-red { color: #ff2a38; }
     .c-gold { color: #f5c518; }
@@ -1258,6 +1292,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
+      overflow-y: auto;
     }
     .donate-overlay.open { display: flex; }
 
@@ -1269,6 +1304,7 @@
       border-radius: 22px;
       padding: 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      margin: auto;
     }
 
     .donate-modal-top {
@@ -1322,6 +1358,120 @@
     .sec-badge.one-time {
       background: rgba(34, 197, 94, 0.14);
       color: #86efac;
+    }
+
+    /* TARJETA TRANSFERENCIA LOCAL ECUADOR */
+    .ecuador-transfer-card {
+      background: linear-gradient(135deg, rgba(245, 197, 24, 0.1) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1px solid rgba(245, 197, 24, 0.34);
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ec-transfer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #fde047;
+    }
+
+    .ec-method-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #d1d5db;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .ec-account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(9, 11, 16, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+
+    .ec-account-text {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ec-account-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .ec-account-number {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: #f8fafc;
+    }
+
+    .ec-copy-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(245, 197, 24, 0.45);
+      background: rgba(245, 197, 24, 0.16);
+      color: #fef08a;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .ec-copy-btn:hover {
+      background: rgba(245, 197, 24, 0.28);
+    }
+    .ec-copy-btn:active {
+      transform: scale(0.95);
+    }
+    .ec-copy-btn.copied {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #86efac;
+    }
+
+    .donate-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+    .donate-divider::before,
+    .donate-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
     }
 
     .amount-grid {
@@ -1552,7 +1702,7 @@
   <header id="mainHeader">
     <div class="header-inner">
       <div class="header-left">
-        <div class="brand-logo" onclick="volverAlCatalogo()" onkeydown="if(event.key==='Enter')volverAlCatalogo()" role="button" tabindex="0">
+        <div class="brand-logo" id="brandLogo" onclick="volverAlCatalogo()" onkeydown="if(event.key==='Enter')volverAlCatalogo()" role="button" tabindex="0" title="CineStream">
           <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="playRed" x1="10" y1="10" x2="42" y2="54" gradientUnits="userSpaceOnUse">
@@ -1571,7 +1721,9 @@
             <rect class="logo-sprocket-2" x="23" y="30" width="4" height="4" rx="1" fill="#fde047"/>
             <rect class="logo-sprocket-3" x="23" y="38" width="4" height="4" rx="1" fill="#fde047"/>
           </svg>
-          <div class="brand-wordmark"><span class="c-red">CINE</span><span class="c-gold">STREAM</span></div>
+          <div class="brand-wordmark-wrap" id="brandWordmarkWrap">
+            <div class="brand-wordmark"><span class="c-red">CINE</span><span class="c-gold">STREAM</span></div>
+          </div>
         </div>
 
         <button type="button" class="donate-header-btn" onclick="abrirModalDonacion()" aria-label="Apoyar con una donación">
@@ -1815,7 +1967,7 @@
       <div class="donate-modal-top">
         <div>
           <h3 class="donate-title" id="donateModalTitle">♥ Apoya a CineStream</h3>
-          <p class="donate-subtitle">Tu aporte mantiene los servidores activos y sin cortes. Elige un monto en USD:</p>
+          <p class="donate-subtitle">Tu aporte mantiene los servidores activos y sin cortes.</p>
         </div>
         <button type="button" class="donate-close-btn" onclick="cerrarModalDonacion()" aria-label="Cerrar">✕</button>
       </div>
@@ -1824,6 +1976,25 @@
         <span class="sec-badge">🔒 Cifrado E2E PCI-DSS</span>
         <span class="sec-badge one-time">✓ Pago único (sin suscripción)</span>
       </div>
+
+      <!-- TRANSFERENCIA LOCAL ECUADOR -->
+      <div class="ecuador-transfer-card">
+        <div class="ec-transfer-header">
+          <span class="ec-badge">🇪🇨 Valido para Ecuador</span>
+          <span class="ec-method-tag">Transferencia / Depósito</span>
+        </div>
+        <div class="ec-account-row">
+          <div class="ec-account-text">
+            <span class="ec-account-label">N Cuenta:</span>
+            <strong class="ec-account-number" id="ecAccountNumber">2214033962</strong>
+          </div>
+          <button type="button" class="ec-copy-btn" id="ecCopyBtn" onclick="copiarCuentaEcuador()">
+            Copiar
+          </button>
+        </div>
+      </div>
+
+      <div class="donate-divider">O apoya en línea en USD</div>
 
       <div class="amount-grid">
         <button type="button" class="amount-chip" data-amount="1.00" onclick="seleccionarMontoDonacion('1.00', this)">$1</button>
@@ -1881,6 +2052,45 @@
     const PAYPAL_CLIENT_ID = "BAAHL2SgdtAHCqM9iRVTvAxEzh3GsOTFvgKvR-60iP19JdzdrCj3G3Hh7MAn9kikapoFvSe0UAW-KhGMil";
     const PAYPAL_BUSINESS_EMAIL = "josejordanpena@gmail.com";
     const STORAGE_PROGRESO_KEY = "cinestream_progreso_v1";
+    const SESSION_LOGO_INTRO_KEY = "cinestream_logo_intro_seen_v1";
+
+    /* ANIMACIÓN ÚNICA DEL LOGOTIPO AL ABRIR Y CERRAR LA PÁGINA */
+    (function inicializarAnimacionLogoUnica() {
+      const logoEl = document.getElementById("brandLogo");
+      if (!logoEl) return;
+
+      let yaAnimadoEnEstaPestana = false;
+      try {
+        yaAnimadoEnEstaPestana = sessionStorage.getItem(SESSION_LOGO_INTRO_KEY) === "1";
+      } catch (e) {}
+
+      if (yaAnimadoEnEstaPestana) {
+        logoEl.classList.add("no-anim", "logo-collapsed");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            logoEl.classList.remove("no-anim");
+          });
+        });
+        return;
+      }
+
+      setTimeout(() => {
+        logoEl.classList.add("logo-collapsed", "logo-absorb");
+        try {
+          sessionStorage.setItem(SESSION_LOGO_INTRO_KEY, "1");
+        } catch (e) {}
+        setTimeout(() => {
+          logoEl.classList.remove("logo-absorb");
+        }, 620);
+      }, 1800);
+
+      window.addEventListener("pagehide", () => {
+        logoEl.classList.add("logo-collapsed");
+        try {
+          sessionStorage.removeItem(SESSION_LOGO_INTRO_KEY);
+        } catch (e) {}
+      });
+    })();
 
     const POSTER_FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 450'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23161b28'/%3E%3Cstop offset='100%25' stop-color='%230d1017'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='450' fill='url(%23bg)'/%3E%3Ccircle cx='150' cy='210' r='34' fill='rgba(245,197,24,0.12)' stroke='%23f5c518' stroke-width='2'/%3E%3Cpath d='M141 196L167 210L141 224Z' fill='%23f5c518'/%3E%3C/svg%3E";
 
@@ -2189,7 +2399,6 @@
       const esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-      /* 1. iPhone / iPad: Priorizar selector nativo de AirPlay */
       if (esIOS && typeof videoEl.webkitShowPlaybackTargetPicker === "function") {
         try {
           videoEl.webkitShowPlaybackTargetPicker();
@@ -2200,7 +2409,6 @@
         }
       }
 
-      /* 2. Android / PC (Chrome): Google Cast SDK */
       if (castSdkListo) {
         try {
           cast.framework.CastContext.getInstance().requestSession().catch(() => {});
@@ -2208,7 +2416,6 @@
         } catch (e) {}
       }
 
-      /* 3. Respaldo estándar Web (Remote Playback API en Android Chrome / Edge) */
       if (videoEl.remote && typeof videoEl.remote.prompt === "function") {
         videoEl.remote.prompt().catch(() => {
           mostrarToastCalidad("Conecta tu celular y TV al mismo Wi-Fi y verifica que Chromecast esté activo.");
@@ -2216,7 +2423,6 @@
         return;
       }
 
-      /* 4. Respaldo Safari en macOS / iOS */
       if (typeof videoEl.webkitShowPlaybackTargetPicker === "function") {
         try {
           videoEl.webkitShowPlaybackTargetPicker();
@@ -2998,6 +3204,40 @@
       });
 
       panel.style.display = "flex";
+    }
+
+    function copiarCuentaEcuador() {
+      const numero = "2214033962";
+      const btn = document.getElementById("ecCopyBtn");
+      const marcarCopiado = () => {
+        btn.classList.add("copied");
+        btn.textContent = "✓ Copiado";
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.textContent = "Copiar";
+        }, 2200);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(numero).then(marcarCopiado).catch(() => {
+          copiarTextoRespaldo(numero);
+          marcarCopiado();
+        });
+      } else {
+        copiarTextoRespaldo(numero);
+        marcarCopiado();
+      }
+    }
+
+    function copiarTextoRespaldo(texto) {
+      const aux = document.createElement("textarea");
+      aux.value = texto;
+      aux.style.position = "fixed";
+      aux.style.opacity = "0";
+      document.body.appendChild(aux);
+      aux.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(aux);
     }
 
     function abrirModalDonacion() {
