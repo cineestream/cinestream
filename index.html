@@ -1,0 +1,3984 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <title>CineStream</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='playRed' x1='10' y1='10' x2='42' y2='54' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23ff2a38'/%3E%3Cstop offset='100%25' stop-color='%23b80710'/%3E%3C/linearGradient%3E%3ClinearGradient id='filmGold' x1='28' y1='14' x2='56' y2='48' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23fde047'/%3E%3Cstop offset='100%25' stop-color='%23eab308'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%23121622' stroke='rgba(255,255,255,0.16)' stroke-width='2'/%3E%3Cpath d='M18 14C15.8 14 14 15.8 14 18V46C14 48.2 15.8 50 18 50C18.7 50 19.4 49.8 20 49.4L47 34.4C48.9 33.3 49.6 30.9 48.5 29C48.1 28.4 47.6 27.9 47 27.6L20 14.6C19.4 14.2 18.7 14 18 14Z' fill='url(%23playRed)'/%3E%3Cpath d='M34 23L51 32L34 41V23Z' fill='url(%23filmGold)'/%3E%3Crect x='23' y='22' width='4' height='4' rx='1' fill='%23fde047'/%3E%3Crect x='23' y='30' width='4' height='4' rx='1' fill='%23fde047'/%3E%3Crect x='23' y='38' width='4' height='4' rx='1' fill='%23fde047'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='16' fill='%23121622'/%3E%3Cpath d='M18 14C15.8 14 14 15.8 14 18V46C14 48.2 15.8 50 18 50C18.7 50 19.4 49.8 20 49.4L47 34.4C48.9 33.3 49.6 30.9 48.5 29C48.1 28.4 47.6 27.9 47 27.6L20 14.6C19.4 14.2 18.7 14 18 14Z' fill='%23ff2a38'/%3E%3Cpath d='M34 23L51 32L34 41V23Z' fill='%23fde047'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b10;
+      --surface: rgba(18, 21, 31, 0.78);
+      --text: #f8fafc;
+      --muted: #9ca3af;
+      --accent: #f5c518;
+      --accent-glow: rgba(245, 197, 24, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .liquid-glass {
+      background: rgba(18, 21, 31, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* HEADER Y CONTROLES */
+    #mainHeader {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 11, 16, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-logo svg {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+    .c-red { color: #ff2a38; }
+    .c-gold { color: #f5c518; }
+
+    .donate-header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(245, 197, 24, 0.14);
+      border: 1px solid rgba(245, 197, 24, 0.38);
+      color: #fde047;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease;
+    }
+    .donate-header-btn:hover { background: rgba(245, 197, 24, 0.24); }
+    .donate-header-btn:active { transform: scale(0.96); }
+    .donate-heart { color: #ff2a38; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 560px;
+      justify-content: flex-end;
+    }
+    .controls.detail-mode {
+      max-width: 380px;
+    }
+
+    .search-box-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    #buscador {
+      width: 100%;
+      padding: 10px 72px 10px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    #buscador:focus {
+      border-color: rgba(245, 197, 24, 0.55);
+      background: rgba(255, 255, 255, 0.11);
+    }
+    #buscador.voice-active {
+      border-color: #ff2a38;
+      box-shadow: 0 0 0 3px rgba(255, 42, 56, 0.2);
+    }
+    #buscador::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 38px;
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .search-box-wrap.has-text .clear-search-btn {
+      display: inline-flex;
+    }
+
+    .voice-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+      border-radius: 50%;
+    }
+    .voice-btn:hover { color: var(--text); }
+    .voice-btn.listening {
+      color: #ff2a38;
+      animation: pulseVoice 1.2s infinite;
+    }
+    @keyframes pulseVoice {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    /* DESPLEGABLE DE BÚSQUEDA */
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: rgba(16, 19, 28, 0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.82);
+      z-index: 60;
+      display: none;
+      overflow: hidden;
+    }
+    .search-dropdown.open { display: block; }
+
+    .search-dropdown-list {
+      max-height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .search-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+    }
+    .search-dropdown-item:hover,
+    .search-dropdown-item.highlighted {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .search-dropdown-item img {
+      width: 38px;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      border-radius: 6px;
+      flex-shrink: 0;
+      background: #131620;
+    }
+
+    .search-dropdown-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-dropdown-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-dropdown-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .search-link-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(245, 197, 24, 0.18);
+      color: var(--accent);
+    }
+
+    .search-dropdown-empty {
+      padding: 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .search-dropdown-footer {
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .search-ver-mas-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 197, 24, 0.35);
+      background: rgba(245, 197, 24, 0.12);
+      color: #fef08a;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+    .search-ver-mas-btn.highlighted,
+    .search-ver-mas-btn:hover {
+      background: rgba(245, 197, 24, 0.22);
+    }
+    .ver-mas-count {
+      font-size: 0.76rem;
+      opacity: 0.9;
+    }
+
+    select {
+      color-scheme: dark;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding: 10px 34px 10px 15px;
+      border-radius: 999px;
+      background-color: #161923;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23d1d5db' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 14px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      max-width: 185px;
+    }
+    select:hover {
+      background-color: #1d212e;
+    }
+    select option {
+      background-color: #121622;
+      color: #f8fafc;
+    }
+    select.filter-active {
+      border-color: rgba(245, 197, 24, 0.55);
+      color: #fde047;
+    }
+
+    /* BANNER Y CATÁLOGO */
+    .search-banner-wrap {
+      max-width: 1360px;
+      margin: 16px auto 0;
+      padding: 0 24px;
+    }
+
+    .search-banner {
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-banner-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .search-banner-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .search-banner-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .search-banner-reset {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .grid {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 22px 24px 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #131620;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(245, 197, 24, 0.45);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.65);
+    }
+    .card:active { transform: scale(0.98); }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      display: block;
+      background: #131620;
+    }
+
+    .card-info {
+      padding: 11px 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .card-linked-badge {
+      align-self: flex-start;
+      margin-top: 2px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 197, 24, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(245, 197, 24, 0.3);
+    }
+
+    .catalog-ver-mas-wrap {
+      max-width: 1360px;
+      margin: 0 auto 36px;
+      padding: 0 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .catalog-ver-mas-btn {
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: rgba(245, 197, 24, 0.14);
+      border: 1px solid rgba(245, 197, 24, 0.42);
+      color: #fef08a;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ver-mas-pill {
+      background: rgba(245, 197, 24, 0.24);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    /* VISTA DETALLE */
+    #vistaDetalle {
+      display: none;
+      position: relative;
+      min-height: calc(100vh - 68px);
+      overflow: hidden;
+    }
+
+    .hero-backdrop {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center top;
+      opacity: 0.55;
+      filter: blur(42px) brightness(0.32) saturate(140%);
+      -webkit-filter: blur(42px) brightness(0.32) saturate(140%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .detalle-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-nav-detalle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s;
+    }
+    .back-btn:active { transform: scale(0.95); }
+
+    .hero-panel {
+      order: 1;
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      gap: 22px;
+      align-items: flex-start;
+    }
+
+    .player-section {
+      order: 2;
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .recommendations-panel {
+      order: 3;
+      padding: 16px 4px 0;
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .recommendations-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .recommendations-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .recommendations-badge {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: transparent;
+      border: 0;
+      padding: 2px 4px;
+    }
+
+    .recommendations-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .rec-card {
+      background: transparent;
+      border: 0;
+      border-radius: 14px;
+      overflow: visible;
+      cursor: pointer;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 6px;
+      transition: transform 0.18s ease, opacity 0.18s;
+    }
+    .rec-card:hover { transform: translateY(-4px); }
+    .rec-card:active { transform: scale(0.98); }
+
+    .rec-card img {
+      width: 105px;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      border-radius: 12px;
+      flex-shrink: 0;
+      background: #131620;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .rec-card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rec-card-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .rec-card-meta {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .rec-card-genre {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #fde68a;
+      line-height: 1.3;
+    }
+
+    .hero-poster {
+      width: 150px;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+      background: #131620;
+    }
+
+    .hero-info { flex: 1; min-width: 0; }
+    .hero-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin-bottom: 8px;
+      line-height: 1.15;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.85rem;
+      color: #d1d5db;
+      margin-bottom: 12px;
+    }
+    .meta-badge-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f3f4f6;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .meta-badge-btn:hover {
+      background: rgba(245, 197, 24, 0.16);
+      border-color: rgba(245, 197, 24, 0.45);
+      color: #fef08a;
+    }
+
+    .hero-sinopsis {
+      color: #d1d5db;
+      font-size: 0.93rem;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .credits-box {
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.84rem;
+    }
+    .credit-label {
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .credit-value { color: var(--text); line-height: 1.4; }
+
+    /* REPRODUCTOR CINEMA */
+    .video-shell {
+      border-radius: 20px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cinema-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .cinema-stage video,
+    .cinema-stage iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+      object-fit: contain;
+      transition: filter 0.25s ease;
+    }
+
+    video.q-1080p { filter: contrast(1.03) saturate(1.04); }
+    video.q-720p  { filter: blur(0.45px) contrast(0.98); }
+    video.q-480p  { filter: blur(1.15px) contrast(0.94) saturate(0.92); }
+
+    video::-internal-media-controls-download-button { display: none; }
+    video::-webkit-media-controls-enclosure { overflow: hidden; }
+
+    /* ESTADO ACTIVO DE TRANSMISIÓN A TV DENTRO DEL REPRODUCTOR */
+    .casting-active-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      background: radial-gradient(circle at center, rgba(245, 197, 24, 0.14) 0%, rgba(8, 10, 15, 0.96) 72%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 20px 76px;
+      text-align: center;
+    }
+    .casting-active-stage.open { display: flex; }
+    .casting-tv-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(245, 197, 24, 0.14);
+      border: 1px solid rgba(245, 197, 24, 0.4);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .casting-tv-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .casting-tv-device {
+      font-size: 0.84rem;
+      color: #fde68a;
+      font-weight: 600;
+    }
+    .cast-stop-btn {
+      margin-top: 4px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cast-stop-btn:hover {
+      background: rgba(229, 9, 20, 0.28);
+      border-color: rgba(229, 9, 20, 0.6);
+    }
+
+    /* CUADRO DE DIÁLOGO CONTINUAR VIENDO */
+    .resume-prompt-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 28;
+      background: rgba(6, 8, 13, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .resume-prompt-overlay.open { display: flex; }
+
+    .resume-dialog {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(18, 21, 31, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      text-align: center;
+    }
+
+    .resume-dialog-question {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .resume-dialog-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .resume-btn-primary {
+      flex: 1;
+      min-width: 140px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid #fde047;
+      background: linear-gradient(135deg, #f5c518 0%, #eab308 100%);
+      color: #090b10;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.16s ease;
+    }
+    .resume-btn-primary:hover { filter: brightness(1.05); }
+    .resume-btn-primary:active { transform: scale(0.97); }
+
+    .resume-btn-secondary {
+      flex: 1;
+      min-width: 140px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease;
+    }
+    .resume-btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+    .resume-btn-secondary:active { transform: scale(0.97); }
+
+    .external-trailer-bar {
+      display: none;
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+    }
+    .external-trailer-btn {
+      background: rgba(20, 22, 28, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quality-toast {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      max-width: min(320px, calc(100% - 28px));
+      background: rgba(20, 22, 28, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.35;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      pointer-events: none;
+      z-index: 25;
+    }
+    .quality-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .custom-hud {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+      background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.25) 35%, transparent 65%);
+      opacity: 1;
+      transition: opacity 0.25s ease;
+      z-index: 10;
+    }
+    .custom-hud.hidden-hud {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .center-play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: rgba(24, 26, 32, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    .progress-row {
+      width: 100%;
+      padding: 8px 2px 12px;
+      cursor: pointer;
+    }
+    .progress-bar-bg {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+      border-radius: 999px;
+      position: relative;
+    }
+    .progress-bar-fill::after {
+      content: '';
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 14px;
+      background: #fff;
+      border-radius: 2px;
+    }
+
+    .hud-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(28, 30, 36, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 7px 11px;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 500;
+      position: relative;
+    }
+
+    .hud-icon-btn {
+      background: none;
+      border: 0;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 2px 4px;
+      gap: 4px;
+      transition: color 0.15s ease;
+    }
+    .hud-icon-btn:active { transform: scale(0.9); }
+    .hud-icon-btn.casting-on { color: var(--accent); }
+
+    .volume-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .volume-slider-wrap {
+      width: 0;
+      overflow: hidden;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      transition: width 0.22s ease, opacity 0.2s ease;
+    }
+
+    .volume-control:hover .volume-slider-wrap,
+    .volume-control.open .volume-slider-wrap {
+      width: 68px;
+      opacity: 1;
+    }
+
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 64px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.32);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      padding: 0;
+      border: 0;
+    }
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+    .volume-slider::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .quality-popover {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      right: 10px;
+      min-width: 155px;
+      background: rgba(22, 24, 30, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.8);
+      z-index: 30;
+    }
+    .quality-popover.show { display: flex; }
+    .quality-header {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      padding: 4px 10px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 2px;
+    }
+    .quality-item {
+      background: none;
+      border: 0;
+      color: #e5e7eb;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .quality-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .quality-item.selected {
+      background: rgba(245, 197, 24, 0.14);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .time-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.76rem;
+      color: #e5e7eb;
+      white-space: nowrap;
+    }
+
+    .now-playing-bar {
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .now-playing-bar strong { color: var(--text); }
+
+    .now-playing-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cast-bar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 197, 24, 0.42);
+      background: rgba(245, 197, 24, 0.12);
+      color: #fef08a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .cast-bar-btn:hover { background: rgba(245, 197, 24, 0.22); }
+    .cast-bar-btn:active { transform: scale(0.96); }
+    .cast-bar-btn.casting-on {
+      background: linear-gradient(135deg, #f5c518 0%, #eab308 100%);
+      color: #090b10;
+      border-color: #fde047;
+    }
+
+    .options-panel {
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .options-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .option-btn:active { transform: scale(0.96); }
+    .option-btn.active {
+      background: linear-gradient(135deg, #f5c518 0%, #eab308 100%);
+      color: #090b10;
+      border-color: #fde047;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    /* MODAL DE DONACIÓN */
+    .donate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(5, 7, 12, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .donate-overlay.open { display: flex; }
+
+    .donate-modal {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(18, 21, 31, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .donate-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .donate-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .donate-subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .donate-close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .security-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .sec-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #d1d5db;
+    }
+    .sec-badge.one-time {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+    }
+
+    .amount-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .amount-chip {
+      padding: 10px 0;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .amount-chip.active {
+      background: linear-gradient(135deg, #f5c518 0%, #eab308 100%);
+      color: #090b10;
+      border-color: #fde047;
+    }
+
+    .custom-amount-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+    }
+    .custom-amount-row span {
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .custom-amount-row input {
+      flex: 1;
+      background: none;
+      border: 0;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .pay-actions-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .paypal-sdk-box { display: none; }
+    .paypal-sdk-box.ready { display: block; }
+
+    .universal-pay-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #fde047;
+      background: linear-gradient(135deg, #f5c518 0%, #eab308 100%);
+      color: #090b10;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .universal-card-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .donate-status-msg {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .donate-status-msg.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .donate-status-msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .privacy-footnote {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .tv-scroll-controls {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.is-smart-tv .tv-scroll-controls {
+      display: flex;
+    }
+    .tv-scroll-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(22, 24, 32, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    }
+    .tv-scroll-btn:active { transform: scale(0.92); }
+
+    .loader { text-align: center; color: var(--muted); padding: 60px 20px; }
+
+    @media (max-width: 820px) {
+      .header-inner {
+        padding: 10px 14px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .header-left { width: 100%; }
+      .controls { max-width: 100%; width: 100%; }
+      .controls.detail-mode { max-width: 100%; width: 100%; }
+      select { max-width: 155px; }
+      .search-dropdown-list { max-height: 52vh; }
+      .search-banner-wrap { padding: 0 12px; margin-top: 12px; }
+      .catalog-ver-mas-wrap { padding: 0 12px; }
+      .grid {
+        padding: 12px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .card { border-radius: 14px; }
+
+      .detalle-container { padding: 0 0 40px; gap: 12px; }
+      .top-nav-detalle { padding: 10px 14px 0; }
+
+      .hero-panel {
+        order: 1;
+        margin: 0 12px;
+        padding: 14px;
+        border-radius: 18px;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .hero-poster { width: 92px; border-radius: 10px; }
+      .hero-title { font-size: 1.18rem; margin-bottom: 6px; }
+      .hero-meta-row { gap: 6px; font-size: 0.78rem; margin-bottom: 8px; }
+      .hero-sinopsis { font-size: 0.84rem; margin-bottom: 10px; line-height: 1.45; }
+
+      .player-section {
+        order: 2;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .video-shell {
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+      }
+      .custom-hud { padding: 8px; }
+      .hud-pill { padding: 6px 8px; gap: 6px; border-radius: 10px; }
+      .time-display { font-size: 0.68rem; }
+      .volume-control.open .volume-slider-wrap { width: 50px; }
+      .volume-slider { width: 48px; }
+
+      .resume-dialog { padding: 16px; border-radius: 16px; }
+      .resume-dialog-question { font-size: 0.94rem; margin-bottom: 14px; }
+
+      .options-panel {
+        margin: 0 12px;
+        padding: 12px;
+        border-radius: 16px;
+      }
+      .options-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .option-btn { padding: 11px 8px; font-size: 0.84rem; }
+
+      .recommendations-panel {
+        margin: 0 12px;
+        padding: 12px 2px 0;
+        gap: 14px;
+      }
+      .recommendations-title { font-size: 1.18rem; }
+      .recommendations-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .rec-card img { width: 88px; }
+      .rec-card-title { font-size: 1.02rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="mainHeader">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="brand-logo" onclick="volverAlCatalogo()" onkeydown="if(event.key==='Enter')volverAlCatalogo()" role="button" tabindex="0">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="playRed" x1="10" y1="10" x2="42" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ff2a38"/>
+                <stop offset="100%" stop-color="#b80710"/>
+              </linearGradient>
+              <linearGradient id="filmGold" x1="28" y1="14" x2="56" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="100%" stop-color="#eab308"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="#121622" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+            <path d="M18 14C15.8 14 14 15.8 14 18V46C14 48.2 15.8 50 18 50C18.7 50 19.4 49.8 20 49.4L47 34.4C48.9 33.3 49.6 30.9 48.5 29C48.1 28.4 47.6 27.9 47 27.6L20 14.6C19.4 14.2 18.7 14 18 14Z" fill="url(#playRed)"/>
+            <path class="logo-beam" d="M34 23L51 32L34 41V23Z" fill="url(#filmGold)"/>
+            <rect class="logo-sprocket-1" x="23" y="22" width="4" height="4" rx="1" fill="#fde047"/>
+            <rect class="logo-sprocket-2" x="23" y="30" width="4" height="4" rx="1" fill="#fde047"/>
+            <rect class="logo-sprocket-3" x="23" y="38" width="4" height="4" rx="1" fill="#fde047"/>
+          </svg>
+          <div class="brand-wordmark"><span class="c-red">CINE</span><span class="c-gold">STREAM</span></div>
+        </div>
+
+        <button type="button" class="donate-header-btn" onclick="abrirModalDonacion()" aria-label="Apoyar con una donación">
+          <span class="donate-heart">♥</span> Apoyar
+        </button>
+      </div>
+
+      <div class="controls" id="controlesCatalogo">
+        <form class="search-box-wrap" id="searchForm" action="javascript:void(0);" onsubmit="ejecutarBusquedaCompleta(event)">
+          <input
+            type="search"
+            id="buscador"
+            enterkeyhint="search"
+            placeholder="Buscar película..."
+            oninput="alEscribirBusqueda()"
+            onfocus="alEnfocarBusqueda()"
+            onkeydown="manejarTeclasBusqueda(event)"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false">
+          <button type="button" class="clear-search-btn" id="clearSearchBtn" onclick="limpiarBusqueda()" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">✕</button>
+          <button type="button" class="voice-btn" id="voiceBtn" onclick="iniciarBusquedaPorVoz()" title="Buscar por voz" aria-label="Buscar por voz">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </button>
+
+          <!-- DESPLEGABLE INTERACTIVO DE RESULTADOS + VER MÁS -->
+          <div class="search-dropdown" id="searchDropdown" role="listbox" aria-label="Resultados de búsqueda">
+            <div class="search-dropdown-list" id="searchDropdownList"></div>
+            <div class="search-dropdown-footer" id="searchDropdownFooter">
+              <button type="button" class="search-ver-mas-btn" id="dropdownVerMasBtn" onclick="ejecutarBusquedaCompleta()">
+                <span>Ver más</span>
+                <span class="ver-mas-count" id="dropdownVerMasCount"></span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <select id="filtroCategoria" aria-label="Filtrar por género" onchange="alCambiarCategoria()">
+          <option value="" disabled selected hidden>Categorías</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <div id="loader" class="loader">Cargando catálogo...</div>
+
+  <div class="search-banner-wrap" id="searchResultsBanner" style="display:none;">
+    <div class="search-banner liquid-glass">
+      <div class="search-banner-info">
+        <span class="search-banner-title" id="searchBannerTitle"></span>
+        <span class="search-banner-sub" id="searchBannerSub"></span>
+      </div>
+      <button type="button" class="search-banner-reset" id="bannerResetBtn" onclick="limpiarFiltrosActivos()">✕ Ver todo el catálogo</button>
+    </div>
+  </div>
+
+  <main class="grid" id="catalogo"></main>
+
+  <div class="catalog-ver-mas-wrap" id="catalogVerMasWrap" style="display:none;">
+    <button type="button" class="catalog-ver-mas-btn" id="catalogVerMasBtn" onclick="expandirMasResultadosCatalogo()">
+      <span>Ver más</span>
+      <span class="ver-mas-pill" id="catalogVerMasBadge"></span>
+    </button>
+  </div>
+
+  <section id="vistaDetalle">
+    <div class="hero-backdrop" id="heroBackdrop"></div>
+
+    <div class="detalle-container">
+      <div class="top-nav-detalle">
+        <button class="back-btn liquid-glass" onclick="volverAlCatalogo()">← Volver</button>
+        <button class="back-btn liquid-glass" onclick="compartirPelicula()">Compartir</button>
+      </div>
+
+      <div class="hero-panel liquid-glass">
+        <img id="dPoster" class="hero-poster" src="" alt="">
+        <div class="hero-info">
+          <h2 class="hero-title" id="dTitulo"></h2>
+          <div class="hero-meta-row" id="dMetaRow"></div>
+          <p class="hero-sinopsis" id="dSinopsis"></p>
+          <div class="credits-box" id="dCredits"></div>
+        </div>
+      </div>
+
+      <div class="player-section" id="zonaReproductor">
+        <div class="video-shell" id="videoShell">
+          <div class="cinema-stage" id="cinemaStage" onclick="mostrarHudTemporal()" oncontextmenu="return false;">
+            <video
+              id="nativeVideo"
+              class="q-1080p"
+              playsinline
+              webkit-playsinline
+              x-webkit-airplay="allow"
+              airplay="allow"
+              preload="metadata"
+              controlsList="nodownload noplaybackrate"
+              oncontextmenu="return false;"></video>
+            <iframe
+              id="fallbackIframe"
+              style="display:none;"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; airplay"
+              allowfullscreen
+              webkitallowfullscreen></iframe>
+
+            <!-- INDICADOR VISUAL MIENTRAS TRANSMITE A TV -->
+            <div class="casting-active-stage" id="castingActiveStage" onclick="mostrarHudTemporal()">
+              <div class="casting-tv-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>
+                  <line x1="2" y1="20" x2="2.01" y2="20"/>
+                </svg>
+              </div>
+              <div class="casting-tv-title">Transmitiendo a televisión</div>
+              <div class="casting-tv-device" id="castingDeviceName">Dispositivo conectado</div>
+              <button type="button" class="cast-stop-btn" onclick="event.stopPropagation(); detenerTransmisionTV();">Desconectar TV</button>
+            </div>
+
+            <!-- CUADRO DE DIÁLOGO CONTINUAR VIENDO DENTRO DEL REPRODUCTOR -->
+            <div class="resume-prompt-overlay" id="resumePromptOverlay" onclick="event.stopPropagation()">
+              <div class="resume-dialog" role="dialog" aria-modal="true" aria-labelledby="resumePromptText">
+                <p class="resume-dialog-question" id="resumePromptText">¿Deseas continuar viendo desde el 00:00:00seg?</p>
+                <div class="resume-dialog-actions">
+                  <button type="button" class="resume-btn-primary" id="resumeContinueBtn" onclick="confirmarContinuarProgreso()">▶ Continuar</button>
+                  <button type="button" class="resume-btn-secondary" id="resumeRestartBtn" onclick="reiniciarDesdeCero()">↺ Empezar de cero</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="external-trailer-bar" id="externalTrailerBar">
+              <a id="externalTrailerLink" class="external-trailer-btn" href="#" target="_blank" rel="noopener">↗ Abrir video directo</a>
+            </div>
+
+            <div class="quality-toast" id="qualityToast">Calidad: 1080p HD</div>
+
+            <div class="custom-hud" id="customHud" onclick="event.stopPropagation()">
+              <button class="center-play-btn" id="centerPlayBtn" onclick="togglePlay()">▶</button>
+
+              <div class="quality-popover" id="qualityMenu">
+                <div class="quality-header">Calidad de video</div>
+                <button class="quality-item selected" data-q="1080p" onclick="seleccionarCalidad('1080p', this)">
+                  <span>1080p</span><span>HD</span>
+                </button>
+                <button class="quality-item" data-q="720p" onclick="seleccionarCalidad('720p', this)">
+                  <span>720p</span><span>HD</span>
+                </button>
+                <button class="quality-item" data-q="480p" onclick="seleccionarCalidad('480p', this)">
+                  <span>480p</span><span>SD</span>
+                </button>
+              </div>
+
+              <div class="progress-row" id="progressRow" onclick="buscarTiempo(event)">
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" id="progressFill"></div>
+                </div>
+              </div>
+
+              <div class="hud-bottom-row">
+                <div class="hud-group">
+                  <div class="hud-pill">
+                    <button class="hud-icon-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+                  </div>
+                  <div class="hud-pill">
+                    <button class="hud-icon-btn" onclick="saltarSegundos(-10)">↺10</button>
+                    <button class="hud-icon-btn" onclick="saltarSegundos(10)">10↻</button>
+                    <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+                  </div>
+                </div>
+
+                <div class="hud-group">
+                  <div class="hud-pill">
+                    <div class="volume-control" id="volumeControl">
+                      <button class="hud-icon-btn" id="muteBtn" onclick="manejarClickVolumen()">🔊</button>
+                      <div class="volume-slider-wrap">
+                        <input
+                          type="range"
+                          id="volumeSlider"
+                          class="volume-slider"
+                          min="0"
+                          max="1"
+                          step="0.02"
+                          value="1"
+                          oninput="ajustarVolumen(this.value)"
+                          onchange="ajustarVolumen(this.value)">
+                      </div>
+                    </div>
+
+                    <button class="hud-icon-btn" id="speedBtn" onclick="cambiarVelocidad()">1x</button>
+                    <button class="hud-icon-btn" id="qualityBtn" onclick="toggleMenuCalidad()" title="Calidad">⚙️ 1080p</button>
+                    <button class="hud-icon-btn" id="castHudBtn" onclick="iniciarTransmisionTV()" title="Transmitir a TV (Chromecast / AirPlay)" aria-label="Transmitir a TV">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>
+                        <line x1="2" y1="20" x2="2.01" y2="20"/>
+                      </svg>
+                    </button>
+                    <button class="hud-icon-btn" id="fullscreenBtn" onclick="activarPantallaCompletaNativa()" title="Pantalla completa">⛶</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="now-playing-bar">
+            <span>Viendo: <strong id="fuenteActualTexto">Película</strong></span>
+            <div class="now-playing-right">
+              <button type="button" class="cast-bar-btn" id="castBarBtn" onclick="iniciarTransmisionTV()" title="Enviar película al televisor">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>
+                  <line x1="2" y1="20" x2="2.01" y2="20"/>
+                </svg>
+                <span id="castBarLabel">Transmitir a TV</span>
+              </button>
+              <span id="badgeCalidadInferior">HD 1080p</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="options-panel liquid-glass">
+          <div class="options-title">Opciones de reproducción</div>
+          <div class="options-list" id="listaOpciones"></div>
+        </aside>
+      </div>
+
+      <section class="recommendations-panel" id="panelRecomendaciones" aria-label="Recomendaciones similares">
+        <div class="recommendations-header">
+          <h3 class="recommendations-title">También te puede gustar</h3>
+          <span class="recommendations-badge" id="badgeGeneroRecomendado">Similares</span>
+        </div>
+        <div class="recommendations-grid" id="gridRecomendaciones"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- MODAL SEGURO DE DONACIÓN UNIVERSAL -->
+  <div class="donate-overlay" id="donateOverlay" onclick="if(event.target===this)cerrarModalDonacion()">
+    <div class="donate-modal" role="dialog" aria-modal="true" aria-labelledby="donateModalTitle">
+      <div class="donate-modal-top">
+        <div>
+          <h3 class="donate-title" id="donateModalTitle">♥ Apoya a CineStream</h3>
+          <p class="donate-subtitle">Tu aporte mantiene los servidores activos y sin cortes. Elige un monto en USD:</p>
+        </div>
+        <button type="button" class="donate-close-btn" onclick="cerrarModalDonacion()" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="security-badges">
+        <span class="sec-badge">🔒 Cifrado E2E PCI-DSS</span>
+        <span class="sec-badge one-time">✓ Pago único (sin suscripción)</span>
+      </div>
+
+      <div class="amount-grid">
+        <button type="button" class="amount-chip" data-amount="1.00" onclick="seleccionarMontoDonacion('1.00', this)">$1</button>
+        <button type="button" class="amount-chip active" data-amount="3.00" onclick="seleccionarMontoDonacion('3.00', this)">$3</button>
+        <button type="button" class="amount-chip" data-amount="5.00" onclick="seleccionarMontoDonacion('5.00', this)">$5</button>
+        <button type="button" class="amount-chip" data-amount="10.00" onclick="seleccionarMontoDonacion('10.00', this)">$10</button>
+      </div>
+
+      <div class="custom-amount-row">
+        <span>USD $</span>
+        <input type="number" id="customDonateAmount" min="1" max="500" step="0.50" value="3.00" oninput="actualizarMontoPersonalizado(this.value)" aria-label="Monto en dólares">
+      </div>
+
+      <div class="pay-actions-wrap">
+        <div id="paypalSdkBox" class="paypal-sdk-box">
+          <div id="paypal-button-container"></div>
+        </div>
+
+        <button type="button" class="universal-pay-btn" onclick="pagarViaPayPalUniversal('paypal')">
+          🔒 Apoyar con PayPal ($<span class="lbl-monto-universal">3.00</span> USD)
+        </button>
+        <button type="button" class="universal-card-btn" onclick="pagarViaPayPalUniversal('card')">
+          💳 Pagar con Tarjeta de Débito o Crédito
+        </button>
+      </div>
+
+      <form id="paypalStandardForm" action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top" style="display:none;">
+        <input type="hidden" name="cmd" value="_xclick">
+        <input type="hidden" name="business" id="p2pBusinessEmail" value="josejordanpena@gmail.com">
+        <input type="hidden" name="item_name" value="Apoyo unico a CineStream (Sin suscripcion)">
+        <input type="hidden" name="amount" id="p2pFormAmount" value="3.00">
+        <input type="hidden" name="currency_code" value="USD">
+        <input type="hidden" name="no_shipping" value="1">
+        <input type="hidden" name="no_note" value="1">
+        <input type="hidden" name="landing_page" id="p2pLandingPage" value="Login">
+        <input type="hidden" name="return" id="p2pReturnUrl" value="">
+        <input type="hidden" name="cancel_return" id="p2pCancelUrl" value="">
+      </form>
+
+      <div id="donateStatusMsg" class="donate-status-msg"></div>
+
+      <p class="privacy-footnote">
+        Serás dirigido al portal oficial cifrado de PayPal. CineStream nunca ve ni almacena datos de tu tarjeta o cuenta.
+      </p>
+    </div>
+  </div>
+
+  <div class="tv-scroll-controls" id="tvScrollControls">
+    <button class="tv-scroll-btn" onclick="desplazarPagina(-420)" title="Subir">▲</button>
+    <button class="tv-scroll-btn" onclick="desplazarPagina(420)" title="Bajar">▼</button>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby_8hmwiHTA3iMEOSj7rD9FO6C9KBU-ey4D1_ogg7k0GkfD0C83QGwS_-8qEjSw61HM/exec";
+    const PAYPAL_CLIENT_ID = "BAAHL2SgdtAHCqM9iRVTvAxEzh3GsOTFvgKvR-60iP19JdzdrCj3G3Hh7MAn9kikapoFvSe0UAW-KhGMil";
+    const PAYPAL_BUSINESS_EMAIL = "josejordanpena@gmail.com";
+    const STORAGE_PROGRESO_KEY = "cinestream_progreso_v1";
+
+    const POSTER_FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 450'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23161b28'/%3E%3Cstop offset='100%25' stop-color='%230d1017'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='450' fill='url(%23bg)'/%3E%3Ccircle cx='150' cy='210' r='34' fill='rgba(245,197,24,0.12)' stroke='%23f5c518' stroke-width='2'/%3E%3Cpath d='M141 196L167 210L141 224Z' fill='%23f5c518'/%3E%3C/svg%3E";
+
+    const GENEROS_CANONICOS = {
+      "accion": "Acción",
+      "animacion": "Animación",
+      "anime": "Anime",
+      "aventura": "Aventura",
+      "biografia": "Biografía",
+      "ciencia ficcion": "Ciencia ficción",
+      "comedia": "Comedia",
+      "crimen": "Crimen",
+      "deporte": "Deporte",
+      "deportes": "Deportes",
+      "documental": "Documental",
+      "drama": "Drama",
+      "familia": "Familia",
+      "familiar": "Familiar",
+      "fantasia": "Fantasía",
+      "guerra": "Guerra",
+      "historia": "Historia",
+      "historica": "Histórica",
+      "infantil": "Infantil",
+      "misterio": "Misterio",
+      "musical": "Musical",
+      "policial": "Policial",
+      "romance": "Romance",
+      "romantica": "Romántica",
+      "superheroes": "Superhéroes",
+      "suspenso": "Suspenso",
+      "terror": "Terror",
+      "thriller": "Thriller",
+      "western": "Western"
+    };
+
+    let peliculas = [];
+    let mapaCategoriasGlobales = new Map();
+    let peliculaActual = null;
+    let opcionActivaNombre = "";
+    let opcionActivaUrl = "";
+    let hudTimer = null;
+    let toastTimer = null;
+    let volTimer = null;
+    let searchDebounceTimer = null;
+    let autoRefreshTimer = null;
+    let ultimoHashCatalogo = "";
+    const velocidades = [1, 1.25, 1.5, 2];
+    let velIdx = 0;
+
+    let tiempoGuardadoPendiente = 0;
+    let claveProgresoActual = "";
+
+    /* ESTADO DE TRANSMISIÓN A TV (CHROMECAST / AIRPLAY / REMOTE PLAYBACK) */
+    let castSdkListo = false;
+    let castSesionActiva = false;
+    let castRemotePlayer = null;
+    let castRemoteController = null;
+    let airplayDisponible = false;
+    let airplayActivo = false;
+    let remotePlaybackDisponible = false;
+
+    /* ESTADO DE BÚSQUEDA Y BOTÓN "VER MÁS" */
+    const LIMITE_DROPDOWN = 4;
+    const PASO_CATALOGO_VER_MAS = 6;
+    let busquedaExtendidaActiva = false;
+    let limiteCatalogoVisible = PASO_CATALOGO_VER_MAS;
+    let dropdownIndexActivo = -1;
+    let dropdownItemsActuales = [];
+
+    let montoDonacionActual = "3.00";
+    let paypalSdkCargado = false;
+    let paypalBotonesRenderizados = false;
+
+    const videoEl = document.getElementById("nativeVideo");
+    const iframeEl = document.getElementById("fallbackIframe");
+    const hudEl = document.getElementById("customHud");
+    const resumeOverlayEl = document.getElementById("resumePromptOverlay");
+
+    /* INICIALIZACIÓN GOOGLE CAST SENDER SDK (ANDROID / CHROME) + AIRPLAY (IPHONE) */
+    window["__onGCastApiAvailable"] = function(isAvailable) {
+      if (!isAvailable || !window.cast || !window.cast.framework) return;
+      try {
+        const context = cast.framework.CastContext.getInstance();
+        context.setOptions({
+          receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+          autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+        });
+
+        castRemotePlayer = new cast.framework.RemotePlayer();
+        castRemoteController = new cast.framework.RemotePlayerController(castRemotePlayer);
+
+        castRemoteController.addEventListener(
+          cast.framework.RemotePlayerEventType.ANY_CHANGE,
+          sincronizarEstadoDesdeChromecast
+        );
+
+        context.addEventListener(
+          cast.framework.CastContextEventType.SESSION_STATE_CHANGED,
+          (event) => {
+            const state = event.sessionState;
+            if (
+              state === cast.framework.SessionState.SESSION_STARTED ||
+              state === cast.framework.SessionState.SESSION_RESUMED
+            ) {
+              castSesionActiva = true;
+              const session = context.getCurrentSession();
+              const nombreTV = (session && session.getCastDevice && session.getCastDevice().friendlyName) || "Chromecast / Smart TV";
+              actualizarUICasting(true, nombreTV);
+              cargarMedioEnChromecast();
+            } else if (state === cast.framework.SessionState.SESSION_ENDED) {
+              finalizarSesionChromecastLocal();
+            }
+          }
+        );
+
+        castSdkListo = true;
+      } catch (e) {
+        castSdkListo = false;
+      }
+    };
+
+    (function cargarScriptGoogleCast() {
+      if (document.getElementById("google-cast-sender-sdk")) return;
+      const script = document.createElement("script");
+      script.id = "google-cast-sender-sdk";
+      script.src = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";
+      script.async = true;
+      document.head.appendChild(script);
+    })();
+
+    (function configurarAirplayYRemotePlayback() {
+      videoEl.addEventListener("webkitplaybacktargetavailabilitychanged", (e) => {
+        airplayDisponible = e.availability === "available";
+      });
+
+      videoEl.addEventListener("webkitcurrentplaybacktargetiswirelesschanged", () => {
+        airplayActivo = Boolean(videoEl.webkitCurrentPlaybackTargetIsWireless);
+        if (airplayActivo) {
+          actualizarUICasting(true, "Apple TV / AirPlay");
+          mostrarToastCalidad("Transmitiendo por AirPlay");
+        } else if (!castSesionActiva) {
+          actualizarUICasting(false, "");
+        }
+      });
+
+      if ("remote" in videoEl && videoEl.remote) {
+        videoEl.remote.watchAvailability((available) => {
+          remotePlaybackDisponible = available;
+        }).catch(() => {
+          remotePlaybackDisponible = true;
+        });
+
+        videoEl.remote.addEventListener("connect", () => {
+          actualizarUICasting(true, "Pantalla inalámbrica / TV");
+        });
+
+        videoEl.remote.addEventListener("disconnect", () => {
+          if (!castSesionActiva && !airplayActivo) {
+            actualizarUICasting(false, "");
+          }
+        });
+      }
+    })();
+
+    function detectarTipoMimeVideo(url) {
+      const limpia = (url || "").split("?")[0].toLowerCase();
+      if (limpia.endsWith(".m3u8")) return "application/x-mpegURL";
+      if (limpia.endsWith(".mpd")) return "application/dash+xml";
+      if (limpia.endsWith(".webm")) return "video/webm";
+      if (limpia.endsWith(".ogg") || limpia.endsWith(".ogv")) return "video/ogg";
+      if (limpia.endsWith(".mkv")) return "video/x-matroska";
+      return "video/mp4";
+    }
+
+    function cargarMedioEnChromecast() {
+      if (!castSdkListo || !castSesionActiva || !opcionActivaUrl) return;
+      if (iframeEl.style.display !== "none") {
+        mostrarToastCalidad("Esta fuente usa reproductor externo; elige una opción directa para Chromecast.");
+        return;
+      }
+
+      const context = cast.framework.CastContext.getInstance();
+      const session = context.getCurrentSession();
+      if (!session) return;
+
+      const streamUrl = videoEl.currentSrc || opcionActivaUrl.trim();
+      const mimeType = detectarTipoMimeVideo(streamUrl);
+      const mediaInfo = new chrome.cast.media.MediaInfo(streamUrl, mimeType);
+      mediaInfo.streamType = chrome.cast.media.StreamType.BUFFERED;
+
+      const metadata = new chrome.cast.media.MovieMediaMetadata();
+      metadata.title = peliculaActual ? peliculaActual.titulo : "CineStream";
+      metadata.subtitle = opcionActivaNombre || "Película";
+      if (peliculaActual && peliculaActual.poster) {
+        const posterAbsoluto = normalizarUrlPoster(peliculaActual.poster);
+        if (posterAbsoluto.startsWith("http")) {
+          metadata.images = [new chrome.cast.Image(posterAbsoluto)];
+        }
+      }
+      mediaInfo.metadata = metadata;
+
+      const tiempoActual = !isNaN(videoEl.currentTime) && videoEl.currentTime > 1 ? videoEl.currentTime : 0;
+      videoEl.pause();
+
+      const request = new chrome.cast.media.LoadRequest(mediaInfo);
+      request.autoplay = true;
+      request.currentTime = tiempoActual;
+
+      session.loadMedia(request).then(
+        () => {
+          mostrarToastCalidad("Reproduciendo en TV");
+        },
+        () => {
+          mostrarToastCalidad("No se pudo cargar este enlace en Chromecast. Prueba otra opción.");
+        }
+      );
+    }
+
+    function sincronizarEstadoDesdeChromecast() {
+      if (!castSesionActiva || !castRemotePlayer) return;
+
+      if (castRemotePlayer.isMediaLoaded) {
+        const dur = castRemotePlayer.duration || 0;
+        const cur = castRemotePlayer.currentTime || 0;
+        if (dur > 0) {
+          const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+          document.getElementById("progressFill").style.width = pct + "%";
+          const tieneHoras = dur >= 3600;
+          document.getElementById("timeDisplay").textContent =
+            formatearTiempo(cur, tieneHoras) + " / " + formatearTiempo(dur, tieneHoras);
+
+          if (claveProgresoActual && cur >= 10) {
+            const mapa = leerMapaProgreso();
+            mapa[claveProgresoActual] = { time: Math.floor(cur), updatedAt: Date.now() };
+            escribirMapaProgreso(mapa);
+          }
+        }
+        actualizarBotonPlay(!castRemotePlayer.isPaused);
+      }
+    }
+
+    function finalizarSesionChromecastLocal() {
+      const ultimoTiempoTV = castRemotePlayer && castRemotePlayer.currentTime ? castRemotePlayer.currentTime : 0;
+      castSesionActiva = false;
+      actualizarUICasting(false, "");
+
+      if (videoEl.style.display !== "none" && ultimoTiempoTV > 0 && !isNaN(videoEl.duration)) {
+        videoEl.currentTime = Math.min(ultimoTiempoTV, Math.max(0, videoEl.duration - 2));
+        actualizarTextoTiempo();
+      }
+    }
+
+    function actualizarUICasting(activo, nombreDispositivo) {
+      const stage = document.getElementById("castingActiveStage");
+      const devLabel = document.getElementById("castingDeviceName");
+      const hudBtn = document.getElementById("castHudBtn");
+      const barBtn = document.getElementById("castBarBtn");
+      const barLabel = document.getElementById("castBarLabel");
+
+      if (activo) {
+        stage.classList.add("open");
+        devLabel.textContent = nombreDispositivo || "Televisor conectado";
+        hudBtn.classList.add("casting-on");
+        barBtn.classList.add("casting-on");
+        barLabel.textContent = "En TV";
+        hudEl.classList.remove("hidden-hud");
+      } else {
+        stage.classList.remove("open");
+        hudBtn.classList.remove("casting-on");
+        barBtn.classList.remove("casting-on");
+        barLabel.textContent = "Transmitir a TV";
+      }
+    }
+
+    function detenerTransmisionTV() {
+      if (castSdkListo && castSesionActiva) {
+        try {
+          const session = cast.framework.CastContext.getInstance().getCurrentSession();
+          if (session) session.endSession(true);
+        } catch (e) {}
+        finalizarSesionChromecastLocal();
+        return;
+      }
+
+      if (airplayActivo && typeof videoEl.webkitShowPlaybackTargetPicker === "function") {
+        videoEl.webkitShowPlaybackTargetPicker();
+        return;
+      }
+
+      if (videoEl.remote && typeof videoEl.remote.prompt === "function") {
+        videoEl.remote.prompt().catch(() => {});
+      }
+    }
+
+    function iniciarTransmisionTV() {
+      if (!peliculaActual || !opcionActivaUrl) {
+        mostrarToastCalidad("Selecciona primero una película.");
+        return;
+      }
+
+      if (iframeEl.style.display !== "none") {
+        mostrarToastCalidad("Esta opción usa reproductor externo; elige una opción directa (.mp4 / .m3u8).");
+        return;
+      }
+
+      const esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+      /* 1. iPhone / iPad: Priorizar selector nativo de AirPlay */
+      if (esIOS && typeof videoEl.webkitShowPlaybackTargetPicker === "function") {
+        try {
+          videoEl.webkitShowPlaybackTargetPicker();
+          return;
+        } catch (e) {
+          mostrarToastCalidad("Activa AirPlay desde el Centro de Control o usa Web Video Caster.");
+          return;
+        }
+      }
+
+      /* 2. Android / PC (Chrome): Google Cast SDK */
+      if (castSdkListo) {
+        try {
+          cast.framework.CastContext.getInstance().requestSession().catch(() => {});
+          return;
+        } catch (e) {}
+      }
+
+      /* 3. Respaldo estándar Web (Remote Playback API en Android Chrome / Edge) */
+      if (videoEl.remote && typeof videoEl.remote.prompt === "function") {
+        videoEl.remote.prompt().catch(() => {
+          mostrarToastCalidad("Conecta tu celular y TV al mismo Wi-Fi y verifica que Chromecast esté activo.");
+        });
+        return;
+      }
+
+      /* 4. Respaldo Safari en macOS / iOS */
+      if (typeof videoEl.webkitShowPlaybackTargetPicker === "function") {
+        try {
+          videoEl.webkitShowPlaybackTargetPicker();
+          return;
+        } catch (e) {}
+      }
+
+      mostrarToastCalidad("Usa Chrome en Android o Safari en iPhone conectados al mismo Wi-Fi del TV.");
+    }
+
+    (function detectarSmartTV() {
+      const ua = navigator.userAgent || "";
+      const esTV = /SMART-TV|SmartTV|Tizen|Web0S|WebOS|NetCast|BRAVIA|Android TV|GoogleTV|AFT|CrKey|Hisense|VIDAA|HbbTV|Viera/i.test(ua);
+      if (esTV) document.body.classList.add("is-smart-tv");
+    })();
+
+    (function verificarRetornoPago() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("donacion") === "ok") {
+        setTimeout(() => {
+          abrirModalDonacion();
+          const statusEl = document.getElementById("donateStatusMsg");
+          statusEl.className = "donate-status-msg success";
+          statusEl.textContent = "¡Gracias por apoyar a CineStream! Tu aporte único se recibió correctamente.";
+          history.replaceState({}, "", window.location.pathname);
+        }, 400);
+      }
+    })();
+
+    function obtenerClaveProgreso() {
+      if (!peliculaActual || !opcionActivaUrl) return "";
+      const slug = peliculaActual._slug || obtenerSlug(peliculaActual.titulo);
+      return `${slug}::${opcionActivaUrl.trim()}`;
+    }
+
+    function leerMapaProgreso() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PROGRESO_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function escribirMapaProgreso(mapa) {
+      try {
+        localStorage.setItem(STORAGE_PROGRESO_KEY, JSON.stringify(mapa));
+      } catch (e) {}
+    }
+
+    function guardarProgresoActual() {
+      if (!claveProgresoActual || videoEl.style.display === "none") return;
+      const actual = castSesionActiva && castRemotePlayer ? castRemotePlayer.currentTime : videoEl.currentTime;
+      const duracion = castSesionActiva && castRemotePlayer ? castRemotePlayer.duration : videoEl.duration;
+      if (isNaN(actual) || actual < 10) return;
+
+      if (!isNaN(duracion) && duracion > 0 && duracion - actual <= 15) {
+        borrarProgresoClave(claveProgresoActual);
+        return;
+      }
+
+      const mapa = leerMapaProgreso();
+      mapa[claveProgresoActual] = {
+        time: Math.floor(actual),
+        updatedAt: Date.now()
+      };
+      escribirMapaProgreso(mapa);
+    }
+
+    function borrarProgresoClave(clave) {
+      if (!clave) return;
+      const mapa = leerMapaProgreso();
+      if (Object.prototype.hasOwnProperty.call(mapa, clave)) {
+        delete mapa[clave];
+        escribirMapaProgreso(mapa);
+      }
+    }
+
+    function formatearSegundosHMS(seg) {
+      const total = Math.max(0, Math.floor(Number(seg) || 0));
+      const hrs = Math.floor(total / 3600);
+      const min = Math.floor((total % 3600) / 60);
+      const sec = total % 60;
+      const hh = String(hrs).padStart(2, "0");
+      const mm = String(min).padStart(2, "0");
+      const ss = String(sec).padStart(2, "0");
+      return `${hh}:${mm}:${ss}seg`;
+    }
+
+    function ocultarDialogoContinuar() {
+      tiempoGuardadoPendiente = 0;
+      resumeOverlayEl.classList.remove("open");
+    }
+
+    function mostrarDialogoContinuar(segundosGuardados) {
+      tiempoGuardadoPendiente = segundosGuardados;
+      document.getElementById("resumePromptText").textContent =
+        `¿Deseas continuar viendo desde el ${formatearSegundosHMS(segundosGuardados)}?`;
+      resumeOverlayEl.classList.add("open");
+      hudEl.classList.remove("hidden-hud");
+      setTimeout(() => {
+        const btn = document.getElementById("resumeContinueBtn");
+        if (btn) btn.focus();
+      }, 50);
+    }
+
+    function confirmarContinuarProgreso() {
+      const destino = tiempoGuardadoPendiente;
+      ocultarDialogoContinuar();
+      if (destino > 0) {
+        const aplicarSalto = () => {
+          if (!isNaN(videoEl.duration) && videoEl.duration > 0) {
+            videoEl.currentTime = Math.min(destino, Math.max(0, videoEl.duration - 2));
+          } else {
+            videoEl.currentTime = destino;
+          }
+          actualizarTextoTiempo();
+          if (castSesionActiva) {
+            cargarMedioEnChromecast();
+          } else {
+            videoEl.play().catch(() => {});
+          }
+        };
+        if (videoEl.readyState >= 1) {
+          aplicarSalto();
+        } else {
+          videoEl.addEventListener("loadedmetadata", aplicarSalto, { once: true });
+        }
+      }
+    }
+
+    function reiniciarDesdeCero() {
+      const clave = claveProgresoActual;
+      ocultarDialogoContinuar();
+      borrarProgresoClave(clave);
+      videoEl.currentTime = 0;
+      actualizarTextoTiempo();
+      if (castSesionActiva) {
+        cargarMedioEnChromecast();
+      } else {
+        videoEl.play().catch(() => {});
+      }
+    }
+
+    window.addEventListener("beforeunload", guardarProgresoActual);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) guardarProgresoActual();
+    });
+
+    function limpiarClaveColumna(clave) {
+      return (clave || "")
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+    }
+
+    function normalizarTextoBusqueda(texto) {
+      return (texto || "")
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function capitalizarEtiquetaGenero(rawToken, normKey) {
+      if (GENEROS_CANONICOS[normKey]) {
+        return GENEROS_CANONICOS[normKey];
+      }
+      const tieneTilde = /[\u00C0-\u017F]/.test(rawToken);
+      if (tieneTilde) {
+        return rawToken.charAt(0).toUpperCase() + rawToken.slice(1);
+      }
+      return rawToken
+        .split(/\s+/)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(" ");
+    }
+
+    function extraerGenerosLista(textoCategoria) {
+      if (!textoCategoria) return [];
+      const vistos = new Set();
+      const resultado = [];
+
+      textoCategoria
+        .split(/[,;/|•·]|\s+y\s+|\s+e\s+/i)
+        .map(g => g.replace(/\s+/g, " ").trim())
+        .filter(Boolean)
+        .forEach(token => {
+          const normalizado = token
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+          if (!normalizado || vistos.has(normalizado)) return;
+          vistos.add(normalizado);
+          resultado.push({
+            original: capitalizarEtiquetaGenero(token, normalizado),
+            normalizado
+          });
+        });
+
+      return resultado;
+    }
+
+    function extraerAnioNumerico(anioTexto) {
+      const match = (anioTexto || "").toString().match(/\b(19|20)\d{2}\b/);
+      return match ? parseInt(match[0], 10) : -1;
+    }
+
+    function ordenarMayorAMenor(lista) {
+      return [...lista].sort((a, b) => {
+        const anioA = extraerAnioNumerico(a.anio);
+        const anioB = extraerAnioNumerico(b.anio);
+        return anioB - anioA;
+      });
+    }
+
+    function normalizarFilaPelicula(raw) {
+      if (!raw || typeof raw !== "object") return null;
+
+      const mapa = {};
+      const entradas = Object.entries(raw);
+
+      entradas.forEach(([k, v]) => {
+        const keyNorm = limpiarClaveColumna(k);
+        if (keyNorm) mapa[keyNorm] = (v === null || v === undefined) ? "" : v.toString().trim();
+      });
+
+      const titulo = mapa.titulo || mapa.nombre || mapa.pelicula || mapa.title || "";
+      if (!titulo) return null;
+
+      const poster = mapa.poster || mapa.portada || mapa.imagen || mapa.caratula || mapa.cover || "";
+      const categoria = mapa.categoria || mapa.genero || mapa.categorias || mapa.genre || "";
+      const anio = mapa.anio || mapa.ano || mapa.year || mapa.fecha || "";
+      const duracion = mapa.duracion || mapa.tiempo || mapa.duration || "";
+      const sinopsis = mapa.sinopsis || mapa.descripcion || mapa.resumen || mapa.overview || "";
+      const director = mapa.director || mapa.direccion || "";
+      const reparto = mapa.reparto || mapa.actores || mapa.elenco || mapa.cast || "";
+      const trailer = mapa.trailer || mapa.avance || mapa.youtube || "";
+
+      const opciones = [];
+      if (trailer && trailer.startsWith("http")) {
+        opciones.push({ nombre: "Tráiler", url: trailer });
+      }
+
+      const clavesIgnoradas = new Set([
+        "titulo", "nombre", "pelicula", "title",
+        "poster", "portada", "imagen", "caratula", "cover",
+        "categoria", "genero", "categorias", "genre",
+        "anio", "ano", "year", "fecha",
+        "duracion", "tiempo", "duration",
+        "sinopsis", "descripcion", "resumen", "overview",
+        "director", "direccion",
+        "reparto", "actores", "elenco", "cast",
+        "trailer", "avance", "youtube", "id", "estado", "activo"
+      ]);
+
+      let contadorOpcion = 1;
+      entradas.forEach(([k, v]) => {
+        const keyNorm = limpiarClaveColumna(k);
+        const val = (v === null || v === undefined) ? "" : v.toString().trim();
+        if (!val || !val.startsWith("http")) return;
+        if (clavesIgnoradas.has(keyNorm)) return;
+        if (trailer && val === trailer) return;
+
+        const etiqueta = contadorOpcion === 1 ? "Español Latino" : `Opción ${contadorOpcion}`;
+        opciones.push({ nombre: etiqueta, url: val });
+        contadorOpcion++;
+      });
+
+      const generosLista = extraerGenerosLista(categoria);
+
+      return {
+        titulo,
+        poster,
+        categoria,
+        anio,
+        duracion,
+        sinopsis,
+        director,
+        reparto,
+        trailer,
+        opciones,
+        _slug: obtenerSlug(titulo),
+        _generosLista: generosLista,
+        _generosNorm: generosLista.map(g => g.normalizado),
+        _generosCanonicos: generosLista.map(g => g.original),
+        _normTitulo: normalizarTextoBusqueda(titulo),
+        _normCategoria: normalizarTextoBusqueda(categoria),
+        _normDirector: normalizarTextoBusqueda(director),
+        _normReparto: normalizarTextoBusqueda(reparto),
+        _normSinopsis: normalizarTextoBusqueda(sinopsis)
+      };
+    }
+
+    function normalizarUrlPoster(url) {
+      if (!url) return POSTER_FALLBACK;
+      const limpia = url.toString().trim();
+      const matchDrive = limpia.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=[^&]+&)?id=)([a-zA-Z0-9_-]+)/);
+      if (matchDrive && matchDrive[1]) {
+        return `https://lh3.googleusercontent.com/d/${matchDrive[1]}=w500`;
+      }
+      return limpia.startsWith("http") ? limpia : POSTER_FALLBACK;
+    }
+
+    function peliculaCoincideConCategoria(p, catNormKey) {
+      if (!catNormKey) return true;
+      return Array.isArray(p._generosNorm) && p._generosNorm.includes(catNormKey);
+    }
+
+    function formatearGenerosTarjeta(p) {
+      const lista = Array.isArray(p._generosCanonicos) && p._generosCanonicos.length > 0
+        ? p._generosCanonicos
+        : (p.categoria ? [p.categoria] : []);
+      if (lista.length <= 3) return lista.join(" · ");
+      return `${lista.slice(0, 3).join(" · ")} +${lista.length - 3}`;
+    }
+
+    function buscarPeliculasYVinculadas(textoCrudo) {
+      const normQuery = normalizarTextoBusqueda(textoCrudo);
+      const compactQuery = normQuery.replace(/\s+/g, "");
+      if (!normQuery) {
+        return { directas: [], vinculadas: [], combinadas: [] };
+      }
+
+      const tokens = normQuery.split(" ").filter(t => t.length >= 2);
+      const ordenadas = ordenarMayorAMenor(peliculas);
+
+      const directasConPuntaje = [];
+      const slugsDirectos = new Set();
+
+      ordenadas.forEach(p => {
+        const tNorm = p._normTitulo || normalizarTextoBusqueda(p.titulo);
+        const tCompact = tNorm.replace(/\s+/g, "");
+        const cNorm = p._normCategoria || normalizarTextoBusqueda(p.categoria);
+        const cCompact = cNorm.replace(/\s+/g, "");
+        const dNorm = p._normDirector || normalizarTextoBusqueda(p.director);
+        const rNorm = p._normReparto || normalizarTextoBusqueda(p.reparto);
+        const sNorm = p._normSinopsis || normalizarTextoBusqueda(p.sinopsis);
+
+        let puntaje = 0;
+
+        if (tNorm.startsWith(normQuery) || (compactQuery.length >= 3 && tCompact.startsWith(compactQuery))) {
+          puntaje += 120;
+        } else if (tNorm.includes(normQuery) || (compactQuery.length >= 3 && tCompact.includes(compactQuery))) {
+          puntaje += 95;
+        } else if (tokens.length > 1 && tokens.every(tok => tNorm.includes(tok) || tCompact.includes(tok))) {
+          puntaje += 80;
+        }
+
+        if (cNorm.includes(normQuery) || (compactQuery.length >= 3 && cCompact.includes(compactQuery))) {
+          puntaje += 55;
+        } else if (tokens.length > 0 && tokens.every(tok => cNorm.includes(tok))) {
+          puntaje += 45;
+        }
+
+        if (dNorm.includes(normQuery) || rNorm.includes(normQuery)) {
+          puntaje += 35;
+        }
+        if (sNorm.includes(normQuery) || (compactQuery.length >= 4 && sNorm.replace(/\s+/g, "").includes(compactQuery))) {
+          puntaje += 20;
+        }
+
+        if (puntaje === 0 && tokens.length > 0) {
+          const coincidenciasParciales = tokens.filter(tok =>
+            tok.length >= 3 && (tNorm.includes(tok) || tCompact.includes(tok) || cNorm.includes(tok))
+          ).length;
+          if (coincidenciasParciales > 0) {
+            puntaje += coincidenciasParciales * 18;
+          }
+        }
+
+        if (puntaje > 0) {
+          directasConPuntaje.push({ pelicula: p, puntaje, esVinculada: false });
+          slugsDirectos.add(p._slug || p.titulo);
+        }
+      });
+
+      directasConPuntaje.sort((a, b) => {
+        if (b.puntaje !== a.puntaje) return b.puntaje - a.puntaje;
+        return extraerAnioNumerico(b.pelicula.anio) - extraerAnioNumerico(a.pelicula.anio);
+      });
+
+      const directas = directasConPuntaje.map(item => item.pelicula);
+
+      const generosVinculados = new Set();
+      directas.forEach(p => {
+        (p._generosNorm || []).forEach(g => generosVinculados.add(g));
+      });
+
+      const universoSpiderMarvel = ["spider", "spiderman", "marvel", "avengers", "vengadores", "superheroes", "doomsday", "iron man", "thor", "capitan america", "pantera negra", "thunderbolts", "4 fantasticos"];
+      if (universoSpiderMarvel.some(k => normQuery.includes(k) || compactQuery.includes(k.replace(/\s+/g, "")))) {
+        generosVinculados.add("superheroes");
+        generosVinculados.add("avengers doomsday");
+        generosVinculados.add("accion");
+        generosVinculados.add("aventura");
+      }
+
+      const vinculadasConPuntaje = [];
+      if (generosVinculados.size > 0) {
+        ordenadas.forEach(otra => {
+          const idOtra = otra._slug || otra.titulo;
+          if (slugsDirectos.has(idOtra)) return;
+
+          const generosOtra = otra._generosLista || extraerGenerosLista(otra.categoria);
+          const comunes = generosOtra.filter(g => generosVinculados.has(g.normalizado));
+          if (comunes.length > 0) {
+            vinculadasConPuntaje.push({
+              pelicula: otra,
+              puntaje: comunes.length,
+              generosComunes: comunes.map(g => g.original),
+              esVinculada: true
+            });
+          }
+        });
+
+        vinculadasConPuntaje.sort((a, b) => {
+          if (b.puntaje !== a.puntaje) return b.puntaje - a.puntaje;
+          return extraerAnioNumerico(b.pelicula.anio) - extraerAnioNumerico(a.pelicula.anio);
+        });
+      }
+
+      const vinculadas = vinculadasConPuntaje.map(item => item.pelicula);
+
+      const combinadas = [
+        ...directasConPuntaje.map(d => ({
+          pelicula: d.pelicula,
+          esVinculada: false,
+          etiquetaVinculo: ""
+        })),
+        ...vinculadasConPuntaje.map(v => ({
+          pelicula: v.pelicula,
+          esVinculada: true,
+          etiquetaVinculo: v.generosComunes.slice(0, 2).join(", ")
+        }))
+      ];
+
+      return { directas, vinculadas, combinadas };
+    }
+
+    function actualizarEstadoVisualInputBusqueda() {
+      const wrap = document.getElementById("searchForm");
+      const val = document.getElementById("buscador").value;
+      if (val && val.trim().length > 0) {
+        wrap.classList.add("has-text");
+      } else {
+        wrap.classList.remove("has-text");
+      }
+    }
+
+    function cerrarDropdownBusqueda() {
+      const dd = document.getElementById("searchDropdown");
+      dd.classList.remove("open");
+      dropdownIndexActivo = -1;
+    }
+
+    function renderizarDropdownBusqueda() {
+      const input = document.getElementById("buscador");
+      const dd = document.getElementById("searchDropdown");
+      const listEl = document.getElementById("searchDropdownList");
+      const footerEl = document.getElementById("searchDropdownFooter");
+      const countEl = document.getElementById("dropdownVerMasCount");
+
+      const texto = input.value.trim();
+      actualizarEstadoVisualInputBusqueda();
+
+      if (!texto) {
+        cerrarDropdownBusqueda();
+        return;
+      }
+
+      const { directas, vinculadas, combinadas } = buscarPeliculasYVinculadas(texto);
+      dropdownItemsActuales = combinadas.slice(0, LIMITE_DROPDOWN);
+      dropdownIndexActivo = -1;
+
+      listEl.innerHTML = "";
+
+      if (combinadas.length === 0) {
+        listEl.innerHTML = `<div class="search-dropdown-empty">No hay coincidencias para "${escaparHTML(texto)}".</div>`;
+        footerEl.style.display = "none";
+        dd.classList.add("open");
+        return;
+      }
+
+      dropdownItemsActuales.forEach((item, idx) => {
+        const p = item.pelicula;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "search-dropdown-item";
+        btn.setAttribute("role", "option");
+        btn.dataset.idx = idx;
+
+        const posterSrc = normalizarUrlPoster(p.poster);
+        const tagVinculada = item.esVinculada
+          ? `<span class="search-link-tag">Vinculada</span>`
+          : "";
+        const generosResumen = formatearGenerosTarjeta(p);
+
+        btn.innerHTML = `
+          <img src="${escaparHTML(posterSrc)}" alt="${escaparHTML(p.titulo)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${POSTER_FALLBACK}';">
+          <div class="search-dropdown-info">
+            <div class="search-dropdown-title">${escaparHTML(p.titulo)}</div>
+            <div class="search-dropdown-meta">
+              <span>${escaparHTML(p.anio || "")}${generosResumen ? " • " + escaparHTML(generosResumen) : ""}</span>
+              ${tagVinculada}
+            </div>
+          </div>
+        `;
+
+        btn.onclick = () => {
+          cerrarDropdownBusqueda();
+          input.blur();
+          abrirDetalle(p, true);
+        };
+        listEl.appendChild(btn);
+      });
+
+      const totalResultados = combinadas.length;
+      const restantes = Math.max(0, totalResultados - dropdownItemsActuales.length);
+      if (restantes > 0) {
+        countEl.textContent = `(+${restantes} vinculadas)`;
+      } else if (vinculadas.length > 0) {
+        countEl.textContent = `(${totalResultados} en catálogo)`;
+      } else {
+        countEl.textContent = `(${directas.length})`;
+      }
+
+      footerEl.style.display = "block";
+      dd.classList.add("open");
+    }
+
+    function actualizarResaltadoDropdown() {
+      const items = document.querySelectorAll(".search-dropdown-item");
+      const verMasBtn = document.getElementById("dropdownVerMasBtn");
+      items.forEach((el, idx) => {
+        el.classList.toggle("highlighted", idx === dropdownIndexActivo);
+      });
+      if (verMasBtn) {
+        verMasBtn.classList.toggle("highlighted", dropdownIndexActivo === items.length);
+      }
+    }
+
+    function manejarTeclasBusqueda(e) {
+      const dd = document.getElementById("searchDropdown");
+      const ddAbierto = dd.classList.contains("open");
+      const totalItems = dropdownItemsActuales.length;
+
+      if (e.key === "ArrowDown" && ddAbierto) {
+        e.preventDefault();
+        dropdownIndexActivo = (dropdownIndexActivo + 1) % (totalItems + 1);
+        actualizarResaltadoDropdown();
+        return;
+      }
+
+      if (e.key === "ArrowUp" && ddAbierto) {
+        e.preventDefault();
+        dropdownIndexActivo = (dropdownIndexActivo - 1 + (totalItems + 1)) % (totalItems + 1);
+        actualizarResaltadoDropdown();
+        return;
+      }
+
+      if (e.key === "Escape" && ddAbierto) {
+        e.preventDefault();
+        cerrarDropdownBusqueda();
+        return;
+      }
+
+      if (e.key === "Enter" || e.keyCode === 13) {
+        e.preventDefault();
+        if (ddAbierto && dropdownIndexActivo >= 0 && dropdownIndexActivo < totalItems) {
+          const elegida = dropdownItemsActuales[dropdownIndexActivo].pelicula;
+          cerrarDropdownBusqueda();
+          document.getElementById("buscador").blur();
+          abrirDetalle(elegida, true);
+        } else {
+          ejecutarBusquedaCompleta();
+        }
+      }
+    }
+
+    function alEscribirBusqueda() {
+      busquedaExtendidaActiva = false;
+      limiteCatalogoVisible = PASO_CATALOGO_VER_MAS;
+      renderizarDropdownBusqueda();
+
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        if (document.getElementById("vistaDetalle").style.display !== "block") {
+          filtrar();
+        }
+      }, 110);
+    }
+
+    function alEnfocarBusqueda() {
+      const val = document.getElementById("buscador").value.trim();
+      if (val.length > 0) {
+        renderizarDropdownBusqueda();
+      }
+    }
+
+    function ejecutarBusquedaCompleta(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const input = document.getElementById("buscador");
+      const texto = input.value.trim();
+
+      cerrarDropdownBusqueda();
+      input.blur();
+
+      if (!texto) {
+        if (document.getElementById("vistaDetalle").style.display === "block") {
+          volverAlCatalogo();
+        } else {
+          filtrar();
+        }
+        return;
+      }
+
+      busquedaExtendidaActiva = true;
+      limiteCatalogoVisible = PASO_CATALOGO_VER_MAS;
+
+      if (document.getElementById("vistaDetalle").style.display === "block") {
+        guardarProgresoActual();
+        detenerReproductores();
+        peliculaActual = null;
+        opcionActivaNombre = "";
+        opcionActivaUrl = "";
+        document.title = "CineStream";
+        history.pushState({}, "", window.location.pathname);
+        document.getElementById("vistaDetalle").style.display = "none";
+        document.getElementById("controlesCatalogo").classList.remove("detail-mode");
+        document.getElementById("controlesCatalogo").style.display = "flex";
+        document.getElementById("catalogo").style.display = "grid";
+      }
+
+      filtrar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function expandirMasResultadosCatalogo() {
+      busquedaExtendidaActiva = true;
+      limiteCatalogoVisible += PASO_CATALOGO_VER_MAS;
+      filtrar();
+    }
+
+    function limpiarBusqueda() {
+      const input = document.getElementById("buscador");
+      input.value = "";
+      busquedaExtendidaActiva = false;
+      limiteCatalogoVisible = PASO_CATALOGO_VER_MAS;
+      actualizarEstadoVisualInputBusqueda();
+      cerrarDropdownBusqueda();
+
+      if (document.getElementById("vistaDetalle").style.display !== "block") {
+        filtrar();
+      }
+    }
+
+    function limpiarFiltrosActivos() {
+      const input = document.getElementById("buscador");
+      const select = document.getElementById("filtroCategoria");
+      input.value = "";
+      select.value = "";
+      if (select.options.length > 0) {
+        select.options[0].selected = true;
+      }
+      select.classList.remove("filter-active");
+      busquedaExtendidaActiva = false;
+      limiteCatalogoVisible = PASO_CATALOGO_VER_MAS;
+      actualizarEstadoVisualInputBusqueda();
+      cerrarDropdownBusqueda();
+      filtrar();
+    }
+
+    function alCambiarCategoria() {
+      const select = document.getElementById("filtroCategoria");
+      select.classList.toggle("filter-active", Boolean(select.value));
+      busquedaExtendidaActiva = false;
+      limiteCatalogoVisible = PASO_CATALOGO_VER_MAS;
+      cerrarDropdownBusqueda();
+      filtrar();
+    }
+
+    function filtrarPorGeneroDesdeDetalle(normKey) {
+      const select = document.getElementById("filtroCategoria");
+      const input = document.getElementById("buscador");
+      input.value = "";
+      actualizarEstadoVisualInputBusqueda();
+      busquedaExtendidaActiva = false;
+      limiteCatalogoVisible = PASO_CATALOGO_VER_MAS;
+
+      if (mapaCategoriasGlobales.has(normKey)) {
+        select.value = normKey;
+        select.classList.add("filter-active");
+      }
+
+      volverAlCatalogo();
+    }
+
+    document.addEventListener("click", (e) => {
+      const formWrap = document.getElementById("searchForm");
+      if (formWrap && !formWrap.contains(e.target)) {
+        cerrarDropdownBusqueda();
+      }
+    });
+
+    function renderizarRecomendaciones(peliBase) {
+      const panel = document.getElementById("panelRecomendaciones");
+      const grid = document.getElementById("gridRecomendaciones");
+      const badge = document.getElementById("badgeGeneroRecomendado");
+
+      const generosBase = peliBase._generosLista || extraerGenerosLista(peliBase.categoria);
+      if (generosBase.length === 0) {
+        panel.style.display = "none";
+        return;
+      }
+
+      const setBase = new Set(generosBase.map(g => g.normalizado));
+
+      const candidatas = ordenarMayorAMenor(peliculas)
+        .filter(otra => otra._slug !== peliBase._slug && otra.titulo !== peliBase.titulo)
+        .map(otra => {
+          const generosOtra = otra._generosLista || extraerGenerosLista(otra.categoria);
+          const coincidencias = generosOtra.filter(g => setBase.has(g.normalizado));
+          return {
+            pelicula: otra,
+            puntaje: coincidencias.length,
+            generosComunes: coincidencias.map(g => g.original)
+          };
+        })
+        .filter(item => item.puntaje > 0)
+        .sort((a, b) => {
+          if (b.puntaje !== a.puntaje) return b.puntaje - a.puntaje;
+          return extraerAnioNumerico(b.pelicula.anio) - extraerAnioNumerico(a.pelicula.anio);
+        });
+
+      const seleccionadas = candidatas.slice(0, 3);
+
+      if (seleccionadas.length === 0) {
+        panel.style.display = "none";
+        return;
+      }
+
+      const todosComunes = [...new Set(seleccionadas.flatMap(s => s.generosComunes))];
+      badge.textContent = todosComunes.slice(0, 2).join(" • ");
+
+      grid.innerHTML = "";
+      seleccionadas.forEach(({ pelicula: rec, generosComunes }) => {
+        const card = document.createElement("article");
+        card.className = "rec-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `Ver ${rec.titulo}`);
+
+        const posterSrc = normalizarUrlPoster(rec.poster);
+        const metaPartes = [rec.anio, rec.duracion].filter(Boolean).join(" • ");
+
+        card.innerHTML = `
+          <img src="${escaparHTML(posterSrc)}" alt="${escaparHTML(rec.titulo)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${POSTER_FALLBACK}';">
+          <div class="rec-card-info">
+            <div class="rec-card-title">${escaparHTML(rec.titulo)}</div>
+            ${metaPartes ? `<div class="rec-card-meta">${escaparHTML(metaPartes)}</div>` : ""}
+            <div class="rec-card-genre">${escaparHTML(generosComunes.join(" · "))}</div>
+          </div>
+        `;
+
+        card.onclick = () => abrirDetalle(rec, true);
+        card.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            abrirDetalle(rec, true);
+          }
+        };
+        grid.appendChild(card);
+      });
+
+      panel.style.display = "flex";
+    }
+
+    function abrirModalDonacion() {
+      const overlay = document.getElementById("donateOverlay");
+      const statusEl = document.getElementById("donateStatusMsg");
+      statusEl.className = "donate-status-msg";
+      statusEl.textContent = "";
+      overlay.classList.add("open");
+      intentarCargarSdkPayPalSilencioso();
+    }
+
+    function cerrarModalDonacion() {
+      document.getElementById("donateOverlay").classList.remove("open");
+    }
+
+    function actualizarEtiquetasMonto(monto) {
+      document.querySelectorAll(".lbl-monto-universal").forEach(el => {
+        el.textContent = monto;
+      });
+    }
+
+    function seleccionarMontoDonacion(montoStr, btnEl) {
+      montoDonacionActual = parseFloat(montoStr).toFixed(2);
+      document.getElementById("customDonateAmount").value = montoDonacionActual;
+      actualizarEtiquetasMonto(montoDonacionActual);
+      document.querySelectorAll(".amount-chip").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function actualizarMontoPersonalizado(valor) {
+      document.querySelectorAll(".amount-chip").forEach(b => b.classList.remove("active"));
+      const num = parseFloat(valor);
+      if (!isNaN(num) && num >= 1) {
+        montoDonacionActual = num.toFixed(2);
+      } else {
+        montoDonacionActual = "1.00";
+      }
+      actualizarEtiquetasMonto(montoDonacionActual);
+    }
+
+    function intentarCargarSdkPayPalSilencioso() {
+      if (window.paypal && !paypalBotonesRenderizados) {
+        renderizarBotonesPayPal();
+        return;
+      }
+      if (paypalSdkCargado) return;
+      paypalSdkCargado = true;
+
+      const script = document.createElement("script");
+      script.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PAYPAL_CLIENT_ID) +
+        "&currency=USD&intent=capture";
+      script.async = true;
+      script.onload = () => {
+        if (window.paypal) renderizarBotonesPayPal();
+      };
+      script.onerror = () => {
+        paypalSdkCargado = false;
+      };
+      document.head.appendChild(script);
+    }
+
+    function renderizarBotonesPayPal() {
+      const box = document.getElementById("paypalSdkBox");
+      const container = document.getElementById("paypal-button-container");
+      container.innerHTML = "";
+      paypalBotonesRenderizados = true;
+
+      window.paypal.Buttons({
+        style: {
+          layout: "vertical",
+          color: "gold",
+          shape: "rect",
+          label: "donate",
+          height: 44
+        },
+        createOrder: function(data, actions) {
+          const montoFinal = Math.max(1, parseFloat(montoDonacionActual) || 3).toFixed(2);
+          return actions.order.create({
+            intent: "CAPTURE",
+            application_context: {
+              brand_name: "CineStream",
+              shipping_preference: "NO_SHIPPING",
+              user_action: "PAY_NOW"
+            },
+            purchase_units: [{
+              description: "Apoyo único a CineStream (Sin suscripción)",
+              amount: {
+                currency_code: "USD",
+                value: montoFinal
+              }
+            }]
+          });
+        },
+        onApprove: function(data, actions) {
+          return actions.order.capture().then(function(details) {
+            const nombre = (details && details.payer && details.payer.name && details.payer.name.given_name)
+              ? details.payer.name.given_name
+              : "cinéfilo";
+            const statusEl = document.getElementById("donateStatusMsg");
+            statusEl.className = "donate-status-msg success";
+            statusEl.textContent = "¡Gracias, " + nombre + "! Tu pago único de $" + montoDonacionActual + " USD fue procesado de forma segura.";
+          });
+        },
+        onCancel: function() {
+          const statusEl = document.getElementById("donateStatusMsg");
+          statusEl.className = "donate-status-msg error";
+          statusEl.textContent = "Operación cancelada. No se realizó ningún cargo.";
+        },
+        onError: function() {
+          box.classList.remove("ready");
+        }
+      }).render("#paypal-button-container").then(() => {
+        box.classList.add("ready");
+      }).catch(() => {
+        box.classList.remove("ready");
+      });
+    }
+
+    function pagarViaPayPalUniversal(metodo) {
+      const montoFinal = Math.max(1, parseFloat(montoDonacionActual) || 3).toFixed(2);
+      const baseUrl = window.location.origin + window.location.pathname;
+
+      document.getElementById("p2pBusinessEmail").value = PAYPAL_BUSINESS_EMAIL;
+      document.getElementById("p2pFormAmount").value = montoFinal;
+      document.getElementById("p2pLandingPage").value = (metodo === "card") ? "Billing" : "Login";
+      document.getElementById("p2pReturnUrl").value = baseUrl + "?donacion=ok";
+      document.getElementById("p2pCancelUrl").value = baseUrl;
+
+      document.getElementById("paypalStandardForm").submit();
+    }
+
+    let reconocimientoVoz = null;
+    let escuchandoVoz = false;
+
+    function iniciarBusquedaPorVoz() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById("voiceBtn");
+      const input = document.getElementById("buscador");
+
+      if (!SpeechRecognition) {
+        input.focus();
+        input.placeholder = "Voz no soportada aquí; escribe el título...";
+        return;
+      }
+
+      if (escuchandoVoz && reconocimientoVoz) {
+        reconocimientoVoz.stop();
+        return;
+      }
+
+      reconocimientoVoz = new SpeechRecognition();
+      reconocimientoVoz.lang = "es-ES";
+      reconocimientoVoz.interimResults = true;
+      reconocimientoVoz.maxAlternatives = 1;
+
+      reconocimientoVoz.onstart = () => {
+        escuchandoVoz = true;
+        btn.classList.add("listening");
+        input.classList.add("voice-active");
+        input.value = "";
+        actualizarEstadoVisualInputBusqueda();
+        input.placeholder = "Escuchando película...";
+      };
+
+      reconocimientoVoz.onresult = (event) => {
+        let transcripcion = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcripcion += event.results[i][0].transcript;
+        }
+        const limpio = transcripcion.replace(/[.,!?¿¡]+$/g, "").trim();
+        input.value = limpio;
+        alEscribirBusqueda();
+      };
+
+      reconocimientoVoz.onerror = () => {
+        detenerEstadoVoz();
+        input.placeholder = "No se escuchó. Intenta de nuevo...";
+        setTimeout(() => { input.placeholder = "Buscar película..."; }, 2200);
+      };
+
+      reconocimientoVoz.onend = () => {
+        detenerEstadoVoz();
+        alEscribirBusqueda();
+      };
+
+      try {
+        reconocimientoVoz.start();
+      } catch (e) {
+        detenerEstadoVoz();
+      }
+    }
+
+    function detenerEstadoVoz() {
+      escuchandoVoz = false;
+      const btn = document.getElementById("voiceBtn");
+      const input = document.getElementById("buscador");
+      if (btn) btn.classList.remove("listening");
+      if (input) {
+        input.classList.remove("voice-active");
+        if (!input.value) input.placeholder = "Buscar película...";
+      }
+    }
+
+    function desplazarPagina(deltaY) {
+      window.scrollBy({ top: deltaY, behavior: "smooth" });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (resumeOverlayEl.classList.contains("open")) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          confirmarContinuarProgreso();
+        }
+        return;
+      }
+
+      const overlayAbierto = document.getElementById("donateOverlay").classList.contains("open");
+      if (overlayAbierto) {
+        if (e.key === "Escape") cerrarModalDonacion();
+        return;
+      }
+
+      const enDetalle = document.getElementById("vistaDetalle").style.display === "block";
+      const tag = (document.activeElement && document.activeElement.tagName) || "";
+      const escribiendo = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
+
+      if (!escribiendo && (e.key === "PageDown" || e.key === "ChannelDown")) {
+        e.preventDefault();
+        desplazarPagina(520);
+        return;
+      }
+      if (!escribiendo && (e.key === "PageUp" || e.key === "ChannelUp")) {
+        e.preventDefault();
+        desplazarPagina(-520);
+        return;
+      }
+
+      if (enDetalle && (e.key === "Escape" || e.key === "Backspace" || e.key === "BrowserBack") && !escribiendo) {
+        e.preventDefault();
+        volverAlCatalogo();
+        return;
+      }
+
+      if (enDetalle && videoEl.style.display !== "none" && !escribiendo) {
+        if (e.key === " " || e.key === "MediaPlayPause") {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          saltarSegundos(10);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          saltarSegundos(-10);
+        }
+      }
+    });
+
+    function escaparHTML(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto || "";
+      return div.innerHTML;
+    }
+
+    function obtenerSlug(titulo) {
+      return (titulo || "")
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function limpiarYNormalizarCatalogo(data) {
+      const filas = Array.isArray(data)
+        ? data
+        : (data && Array.isArray(data.data) ? data.data : (data && Array.isArray(data.peliculas) ? data.peliculas : []));
+
+      return ordenarMayorAMenor(
+        filas
+          .map(normalizarFilaPelicula)
+          .filter(Boolean)
+      );
+    }
+
+    function construirHashCatalogo(lista) {
+      return JSON.stringify(lista);
+    }
+
+    function renderizarBotonesOpciones(p, mantenerSeleccion = false) {
+      const fuentes = Array.isArray(p.opciones) ? p.opciones : [];
+      const listaCont = document.getElementById("listaOpciones");
+      listaCont.innerHTML = "";
+
+      if (fuentes.length === 0) {
+        listaCont.innerHTML = "<div style='color:var(--muted);font-size:0.85rem;'>Sin opciones disponibles.</div>";
+        detenerReproductores();
+        return;
+      }
+
+      let indiceSeleccionado = 0;
+      if (mantenerSeleccion && opcionActivaNombre) {
+        const encontrado = fuentes.findIndex(f => f.nombre === opcionActivaNombre);
+        if (encontrado !== -1) indiceSeleccionado = encontrado;
+      }
+
+      fuentes.forEach((f, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn" + (index === indiceSeleccionado ? " active" : "");
+        btn.textContent = f.nombre;
+        btn.onclick = () => {
+          guardarProgresoActual();
+          document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          opcionActivaNombre = f.nombre;
+          opcionActivaUrl = f.url;
+          cargarVideoEnReproductor(f.url, f.nombre);
+        };
+        listaCont.appendChild(btn);
+      });
+
+      const elegida = fuentes[indiceSeleccionado];
+      if (!mantenerSeleccion || elegida.url !== opcionActivaUrl) {
+        opcionActivaNombre = elegida.nombre;
+        opcionActivaUrl = elegida.url;
+        cargarVideoEnReproductor(elegida.url, elegida.nombre);
+      }
+    }
+
+    function construirSelectorCategoriasAtomic(listaPeliculas) {
+      const select = document.getElementById("filtroCategoria");
+      const categoriaSeleccionada = select.value;
+
+      const conteoGeneros = new Map();
+      listaPeliculas.forEach(p => {
+        const lista = p._generosLista || extraerGenerosLista(p.categoria);
+        lista.forEach(g => {
+          if (!conteoGeneros.has(g.normalizado)) {
+            conteoGeneros.set(g.normalizado, {
+              key: g.normalizado,
+              label: g.original,
+              count: 1
+            });
+          } else {
+            const actual = conteoGeneros.get(g.normalizado);
+            actual.count += 1;
+            if (GENEROS_CANONICOS[g.normalizado]) {
+              actual.label = GENEROS_CANONICOS[g.normalizado];
+            }
+          }
+        });
+      });
+
+      mapaCategoriasGlobales = conteoGeneros;
+
+      const categoriasOrdenadas = [...conteoGeneros.values()].sort((a, b) =>
+        a.label.localeCompare(b.label, "es", { sensitivity: "base" })
+      );
+
+      const tieneSeleccionValida = Boolean(categoriaSeleccionada && conteoGeneros.has(categoriaSeleccionada));
+      select.innerHTML = `<option value="" disabled ${!tieneSeleccionValida ? "selected" : ""} hidden>Categorías</option>`;
+
+      categoriasOrdenadas.forEach(catObj => {
+        const opt = document.createElement("option");
+        opt.value = catObj.key;
+        opt.textContent = catObj.label;
+        select.appendChild(opt);
+      });
+
+      if (tieneSeleccionValida) {
+        select.value = categoriaSeleccionada;
+        select.classList.add("filter-active");
+      } else {
+        select.value = "";
+        select.classList.remove("filter-active");
+      }
+    }
+
+    function aplicarDatosCatalogo(listaNormalizada, esActualizacionEnVivo = false) {
+      const nuevoHash = construirHashCatalogo(listaNormalizada);
+      if (nuevoHash === ultimoHashCatalogo) return;
+      ultimoHashCatalogo = nuevoHash;
+
+      peliculas = listaNormalizada;
+      document.getElementById("loader").style.display = "none";
+
+      construirSelectorCategoriasAtomic(peliculas);
+
+      if (esActualizacionEnVivo && document.getElementById("vistaDetalle").style.display === "block" && peliculaActual) {
+        const actualizada = peliculas.find(p => p._slug === peliculaActual._slug || p.titulo === peliculaActual.titulo);
+        if (actualizada) {
+          peliculaActual = actualizada;
+          actualizarVistaDetalleContenido(actualizada, true);
+        }
+      }
+
+      filtrar();
+    }
+
+    function sincronizarCatalogoEnSegundoPlano(esPolling = false) {
+      const urlFresca = APPS_SCRIPT_URL + "?t=" + Date.now() + "&r=" + Math.random().toString(36).slice(2);
+      fetch(urlFresca, { cache: "no-store" })
+        .then(res => res.json())
+        .then(data => {
+          const limpias = limpiarYNormalizarCatalogo(data);
+          aplicarDatosCatalogo(limpias, esPolling);
+
+          if (!esPolling) {
+            const params = new URLSearchParams(window.location.search);
+            const slugUrl = params.get("p");
+            if (slugUrl) {
+              const encontrada = peliculas.find(p => p._slug === slugUrl);
+              if (encontrada) abrirDetalle(encontrada, false);
+            }
+          }
+        })
+        .catch(() => {
+          if (peliculas.length === 0) {
+            document.getElementById("loader").textContent = "Error al cargar el catálogo.";
+          }
+        });
+    }
+
+    (function iniciarApp() {
+      try {
+        localStorage.removeItem("cinestream_catalogo_v1");
+        localStorage.removeItem("cinestream_catalogo_v2");
+      } catch (e) {}
+
+      sincronizarCatalogoEnSegundoPlano(false);
+
+      autoRefreshTimer = setInterval(() => {
+        if (!document.hidden) sincronizarCatalogoEnSegundoPlano(true);
+      }, 4000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) sincronizarCatalogoEnSegundoPlano(true);
+      });
+    })();
+
+    window.addEventListener("popstate", () => {
+      const params = new URLSearchParams(window.location.search);
+      const slugUrl = params.get("p");
+      if (slugUrl) {
+        const encontrada = peliculas.find(p => p._slug === slugUrl);
+        if (encontrada) abrirDetalle(encontrada, false);
+      } else {
+        ocultarDetalleSinPush();
+      }
+    });
+
+    function filtrar() {
+      const textoCrudo = document.getElementById("buscador").value.trim();
+      const enDetalle = document.getElementById("vistaDetalle").style.display === "block";
+      const catKey = enDetalle ? "" : document.getElementById("filtroCategoria").value;
+
+      const bannerEl = document.getElementById("searchResultsBanner");
+      const bannerTitle = document.getElementById("searchBannerTitle");
+      const bannerSub = document.getElementById("searchBannerSub");
+      const verMasWrap = document.getElementById("catalogVerMasWrap");
+      const verMasBadge = document.getElementById("catalogVerMasBadge");
+
+      if (!textoCrudo) {
+        verMasWrap.style.display = "none";
+
+        const filtradasCat = ordenarMayorAMenor(
+          peliculas.filter(p => peliculaCoincideConCategoria(p, catKey))
+        );
+
+        if (!enDetalle && catKey && mapaCategoriasGlobales.has(catKey)) {
+          const catInfo = mapaCategoriasGlobales.get(catKey);
+          bannerEl.style.display = "block";
+          bannerTitle.textContent = `Género: ${catInfo.label}`;
+          bannerSub.textContent = `${filtradasCat.length} película${filtradasCat.length === 1 ? "" : "s"} en esta categoría`;
+        } else {
+          bannerEl.style.display = "none";
+        }
+
+        renderizar(filtradasCat.map(p => ({ pelicula: p, esVinculada: false })));
+        return;
+      }
+
+      const { directas, vinculadas, combinadas } = buscarPeliculasYVinculadas(textoCrudo);
+      const filtroCat = (item) => peliculaCoincideConCategoria(item.pelicula, catKey);
+
+      const directasFiltradas = combinadas.filter(i => !i.esVinculada && filtroCat(i));
+      const combinadasFiltradas = combinadas.filter(filtroCat);
+
+      let itemsAMostrar = [];
+      let restantesOcultos = 0;
+
+      if (busquedaExtendidaActiva) {
+        itemsAMostrar = combinadasFiltradas.slice(0, limiteCatalogoVisible);
+        restantesOcultos = Math.max(0, combinadasFiltradas.length - itemsAMostrar.length);
+      } else {
+        itemsAMostrar = directasFiltradas.length > 0
+          ? directasFiltradas
+          : combinadasFiltradas.slice(0, PASO_CATALOGO_VER_MAS);
+        restantesOcultos = Math.max(0, combinadasFiltradas.length - itemsAMostrar.length);
+      }
+
+      if (!enDetalle) {
+        bannerEl.style.display = "block";
+        const catSuffix = (catKey && mapaCategoriasGlobales.has(catKey))
+          ? ` en ${mapaCategoriasGlobales.get(catKey).label}`
+          : "";
+        bannerTitle.textContent = `Resultados para "${textoCrudo}"${catSuffix}`;
+        const cantDirectas = directasFiltradas.length;
+        const cantVinculadas = combinadasFiltradas.length - cantDirectas;
+        if (combinadasFiltradas.length === 0) {
+          bannerSub.textContent = "Sin coincidencias en el catálogo";
+        } else if (busquedaExtendidaActiva && cantVinculadas > 0) {
+          bannerSub.textContent = `${cantDirectas} directa${cantDirectas === 1 ? "" : "s"} y ${cantVinculadas} película${cantVinculadas === 1 ? "" : "s"} vinculada${cantVinculadas === 1 ? "" : "s"}`;
+        } else {
+          bannerSub.textContent = `${cantDirectas} coincidencia${cantDirectas === 1 ? "" : "s"} directa${cantDirectas === 1 ? "" : "s"}${cantVinculadas > 0 ? ` • ${cantVinculadas} vinculada${cantVinculadas === 1 ? "" : "s"} disponibles` : ""}`;
+        }
+
+        if (restantesOcultos > 0) {
+          verMasBadge.textContent = `+${restantesOcultos}`;
+          verMasWrap.style.display = "flex";
+        } else {
+          verMasWrap.style.display = "none";
+        }
+      } else {
+        bannerEl.style.display = "none";
+        verMasWrap.style.display = "none";
+      }
+
+      renderizar(itemsAMostrar);
+    }
+
+    function renderizar(listaItems) {
+      const cont = document.getElementById("catalogo");
+      if (listaItems.length === 0) {
+        cont.innerHTML = "<div class='loader'>No se encontraron películas.</div>";
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      listaItems.forEach((item, idx) => {
+        const p = item.pelicula ? item.pelicula : item;
+        const esVinculada = Boolean(item.esVinculada);
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", p.titulo);
+
+        const posterSrc = normalizarUrlPoster(p.poster);
+        const priorityAttr = idx < 6 ? 'fetchpriority="high"' : 'loading="lazy"';
+        const badgeVinculo = esVinculada
+          ? `<span class="card-linked-badge">Vinculada</span>`
+          : "";
+        const generosTexto = formatearGenerosTarjeta(p);
+        const metaLinea = [p.anio, generosTexto].filter(Boolean).join(" • ");
+
+        card.innerHTML = `
+          <img src="${escaparHTML(posterSrc)}" alt="${escaparHTML(p.titulo)}" ${priorityAttr} decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${POSTER_FALLBACK}';">
+          <div class="card-info">
+            <div class="card-title">${escaparHTML(p.titulo)}</div>
+            <div class="card-meta">${escaparHTML(metaLinea)}</div>
+            ${badgeVinculo}
+          </div>
+        `;
+        card.onclick = () => abrirDetalle(p, true);
+        card.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            abrirDetalle(p, true);
+          }
+        };
+        frag.appendChild(card);
+      });
+
+      cont.innerHTML = "";
+      cont.appendChild(frag);
+    }
+
+    function actualizarVistaDetalleContenido(p, esActualizacionEnVivo = false) {
+      document.title = `${p.titulo} — CineStream`;
+
+      const posterUrl = normalizarUrlPoster(p.poster);
+      const dPosterEl = document.getElementById("dPoster");
+      dPosterEl.onerror = function() { this.onerror = null; this.src = POSTER_FALLBACK; };
+      dPosterEl.src = posterUrl;
+      document.getElementById("heroBackdrop").style.backgroundImage = `url('${posterUrl}')`;
+      document.getElementById("dTitulo").textContent = p.titulo;
+
+      const metaItems = [];
+      if (p.anio) metaItems.push(`<span>${escaparHTML(p.anio)}</span>`);
+      if (p.duracion) metaItems.push(`<span>• ${escaparHTML(p.duracion)}</span>`);
+
+      const generosDetalle = p._generosLista || extraerGenerosLista(p.categoria);
+      generosDetalle.forEach(g => {
+        metaItems.push(
+          `<button type="button" class="meta-badge-btn" onclick="filtrarPorGeneroDesdeDetalle('${escaparHTML(g.normalizado)}')" title="Ver más de ${escaparHTML(g.original)}">${escaparHTML(g.original)}</button>`
+        );
+      });
+
+      document.getElementById("dMetaRow").innerHTML = metaItems.join("");
+      document.getElementById("dSinopsis").textContent = p.sinopsis || "";
+
+      let creditsHtml = "";
+      if (p.director) {
+        creditsHtml += `<div style="margin-bottom:8px;"><div class="credit-label">Dirección</div><div class="credit-value">${escaparHTML(p.director)}</div></div>`;
+      }
+      if (p.reparto) {
+        creditsHtml += `<div><div class="credit-label">Reparto</div><div class="credit-value">${escaparHTML(p.reparto)}</div></div>`;
+      }
+      document.getElementById("dCredits").innerHTML = creditsHtml;
+
+      renderizarBotonesOpciones(p, esActualizacionEnVivo);
+      renderizarRecomendaciones(p);
+    }
+
+    function abrirDetalle(p, actualizarUrl = true) {
+      guardarProgresoActual();
+      cerrarDropdownBusqueda();
+      peliculaActual = p;
+      opcionActivaNombre = "";
+      opcionActivaUrl = "";
+
+      if (actualizarUrl) {
+        const nuevaUrl = `${window.location.pathname}?p=${encodeURIComponent(p._slug)}`;
+        history.pushState({ slug: p._slug }, "", nuevaUrl);
+      }
+
+      document.getElementById("controlesCatalogo").classList.add("detail-mode");
+      document.getElementById("controlesCatalogo").style.display = "flex";
+      document.getElementById("searchResultsBanner").style.display = "none";
+      document.getElementById("catalogVerMasWrap").style.display = "none";
+      document.getElementById("catalogo").style.display = "none";
+      document.getElementById("vistaDetalle").style.display = "block";
+
+      actualizarVistaDetalleContenido(p, false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function ocultarDetalleSinPush() {
+      guardarProgresoActual();
+      detenerReproductores();
+      cerrarDropdownBusqueda();
+      peliculaActual = null;
+      opcionActivaNombre = "";
+      opcionActivaUrl = "";
+      document.title = "CineStream";
+      document.getElementById("vistaDetalle").style.display = "none";
+      document.getElementById("controlesCatalogo").classList.remove("detail-mode");
+      document.getElementById("controlesCatalogo").style.display = "flex";
+      document.getElementById("catalogo").style.display = "grid";
+      filtrar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function volverAlCatalogo() {
+      history.pushState({}, "", window.location.pathname);
+      ocultarDetalleSinPush();
+    }
+
+    function compartirPelicula() {
+      const urlActual = window.location.href;
+      const titulo = peliculaActual ? peliculaActual.titulo : "CineStream";
+      if (navigator.share) {
+        navigator.share({ title: titulo, url: urlActual }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(urlActual);
+        mostrarToastCalidad("Enlace copiado");
+      }
+    }
+
+    function detenerReproductores() {
+      ocultarDialogoContinuar();
+      claveProgresoActual = "";
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+      iframeEl.src = "";
+      document.getElementById("qualityMenu").classList.remove("show");
+      document.getElementById("externalTrailerBar").style.display = "none";
+    }
+
+    function extraerIdYouTube(url) {
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function cargarVideoEnReproductor(url, nombreOpcion) {
+      ocultarDialogoContinuar();
+      document.getElementById("fuenteActualTexto").textContent = nombreOpcion;
+      const cleanUrl = url.trim();
+      const extBar = document.getElementById("externalTrailerBar");
+      const extLink = document.getElementById("externalTrailerLink");
+      extBar.style.display = "none";
+
+      const ytId = extraerIdYouTube(cleanUrl);
+      const esEmbedExterno = ytId || /vimeo\.com|dailymotion\.com|ok\.ru|drive\.google\.com|mega\.nz|streamtape|dood|voe\.sx|filemoon/i.test(cleanUrl);
+
+      if (esEmbedExterno) {
+        claveProgresoActual = "";
+        videoEl.pause();
+        videoEl.style.display = "none";
+        hudEl.style.display = "none";
+        iframeEl.style.display = "block";
+        actualizarUICasting(false, "");
+
+        if (ytId) {
+          iframeEl.src = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+          extLink.href = `https://www.youtube.com/watch?v=${ytId}`;
+          extBar.style.display = "block";
+        } else if (cleanUrl.includes("drive.google.com/file/d/")) {
+          const match = cleanUrl.match(/\/d\/([^/]+)/);
+          iframeEl.src = match ? `https://drive.google.com/file/d/${match[1]}/preview` : cleanUrl;
+        } else {
+          iframeEl.src = cleanUrl;
+        }
+      } else {
+        iframeEl.src = "";
+        iframeEl.style.display = "none";
+        videoEl.style.display = "block";
+        hudEl.style.display = "flex";
+        hudEl.classList.remove("hidden-hud");
+
+        claveProgresoActual = obtenerClaveProgreso();
+        const mapa = leerMapaProgreso();
+        const registro = claveProgresoActual ? mapa[claveProgresoActual] : null;
+        const segGuardados = registro && Number(registro.time) >= 10 ? Math.floor(Number(registro.time)) : 0;
+
+        velIdx = 0;
+        videoEl.playbackRate = 1;
+        document.getElementById("speedBtn").textContent = "1x";
+        document.getElementById("progressFill").style.width = "0%";
+        document.getElementById("timeDisplay").textContent = "0:00 / 0:00";
+
+        videoEl.src = cleanUrl;
+        videoEl.load();
+        actualizarBotonPlay(false);
+
+        if (segGuardados > 0) {
+          videoEl.pause();
+          mostrarDialogoContinuar(segGuardados);
+        } else if (castSesionActiva) {
+          cargarMedioEnChromecast();
+        } else {
+          const promesaPlay = videoEl.play();
+          if (promesaPlay !== undefined) {
+            promesaPlay.then(() => {
+              actualizarBotonPlay(true);
+              programarOcultarHud();
+            }).catch(() => actualizarBotonPlay(false));
+          }
+        }
+      }
+    }
+
+    function togglePlay() {
+      if (resumeOverlayEl.classList.contains("open")) return;
+      if (castSesionActiva && castRemoteController) {
+        castRemoteController.playOrPause();
+        return;
+      }
+      if (videoEl.paused || videoEl.ended) videoEl.play();
+      else videoEl.pause();
+    }
+
+    function actualizarBotonPlay(reproduciendo) {
+      const icono = reproduciendo ? "❚❚" : "▶";
+      document.getElementById("playPauseBtn").textContent = icono;
+      document.getElementById("centerPlayBtn").textContent = icono;
+    }
+
+    videoEl.addEventListener("play", () => {
+      actualizarBotonPlay(true);
+      programarOcultarHud();
+    });
+    videoEl.addEventListener("pause", () => {
+      guardarProgresoActual();
+      actualizarBotonPlay(false);
+      hudEl.classList.remove("hidden-hud");
+    });
+    videoEl.addEventListener("ended", () => {
+      borrarProgresoClave(claveProgresoActual);
+    });
+
+    function saltarSegundos(seg) {
+      if (castSesionActiva && castRemotePlayer && castRemoteController && castRemotePlayer.duration > 0) {
+        castRemotePlayer.currentTime = Math.max(0, Math.min(castRemotePlayer.duration, castRemotePlayer.currentTime + seg));
+        castRemoteController.seek();
+        guardarProgresoActual();
+        mostrarHudTemporal();
+        return;
+      }
+
+      if (!isNaN(videoEl.duration)) {
+        videoEl.currentTime = Math.max(0, Math.min(videoEl.duration, videoEl.currentTime + seg));
+        guardarProgresoActual();
+      }
+      mostrarHudTemporal();
+    }
+
+    function manejarClickVolumen() {
+      const volCtrl = document.getElementById("volumeControl");
+      const esTactil = window.matchMedia("(hover: none)").matches;
+
+      if (esTactil && !volCtrl.classList.contains("open")) {
+        volCtrl.classList.add("open");
+        clearTimeout(volTimer);
+        volTimer = setTimeout(() => volCtrl.classList.remove("open"), 3500);
+        return;
+      }
+
+      if (castSesionActiva && castRemoteController) {
+        castRemoteController.muteOrUnmute();
+        return;
+      }
+
+      videoEl.muted = !videoEl.muted;
+      if (!videoEl.muted && videoEl.volume === 0) {
+        videoEl.volume = 0.7;
+        document.getElementById("volumeSlider").value = 0.7;
+      }
+      actualizarIconoVolumen();
+    }
+
+    function ajustarVolumen(valor) {
+      const vol = parseFloat(valor);
+      if (castSesionActiva && castRemotePlayer && castRemoteController) {
+        castRemotePlayer.volumeLevel = vol;
+        castRemoteController.setVolumeLevel();
+        document.getElementById("muteBtn").textContent = vol === 0 ? "🔇" : (vol < 0.5 ? "🔉" : "🔊");
+        return;
+      }
+
+      videoEl.volume = vol;
+      videoEl.muted = vol === 0;
+      actualizarIconoVolumen();
+
+      const volCtrl = document.getElementById("volumeControl");
+      volCtrl.classList.add("open");
+      clearTimeout(volTimer);
+      volTimer = setTimeout(() => volCtrl.classList.remove("open"), 3000);
+    }
+
+    function actualizarIconoVolumen() {
+      const btn = document.getElementById("muteBtn");
+      const slider = document.getElementById("volumeSlider");
+      if (videoEl.muted || videoEl.volume === 0) {
+        btn.textContent = "🔇";
+        slider.value = 0;
+      } else if (videoEl.volume < 0.5) {
+        btn.textContent = "🔉";
+        slider.value = videoEl.volume;
+      } else {
+        btn.textContent = "🔊";
+        slider.value = videoEl.volume;
+      }
+    }
+
+    function cambiarVelocidad() {
+      velIdx = (velIdx + 1) % velocidades.length;
+      const nueva = velocidades[velIdx];
+      videoEl.playbackRate = nueva;
+      document.getElementById("speedBtn").textContent = nueva + "x";
+    }
+
+    function toggleMenuCalidad() {
+      document.getElementById("qualityMenu").classList.toggle("show");
+    }
+
+    function seleccionarCalidad(calidad, btnEl) {
+      document.querySelectorAll(".quality-item").forEach(i => i.classList.remove("selected"));
+      btnEl.classList.add("selected");
+
+      videoEl.classList.remove("q-1080p", "q-720p", "q-480p");
+      videoEl.classList.add("q-" + calidad);
+
+      document.getElementById("qualityBtn").textContent = "⚙️ " + calidad;
+      document.getElementById("badgeCalidadInferior").textContent = (calidad === "480p" ? "SD " : "HD ") + calidad;
+      document.getElementById("qualityMenu").classList.remove("show");
+
+      mostrarToastCalidad("Calidad: " + calidad + (calidad === "480p" ? " SD" : " HD"));
+    }
+
+    function mostrarToastCalidad(mensaje) {
+      const toast = document.getElementById("qualityToast");
+      toast.textContent = mensaje;
+      toast.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("visible"), 2600);
+    }
+
+    function activarPantallaCompletaNativa() {
+      const stage = document.getElementById("cinemaStage");
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      if (stage.requestFullscreen) {
+        stage.requestFullscreen().catch(() => {
+          if (videoEl.webkitEnterFullscreen) videoEl.webkitEnterFullscreen();
+        });
+      } else if (stage.webkitRequestFullscreen) {
+        stage.webkitRequestFullscreen();
+      } else if (videoEl.webkitEnterFullscreen) {
+        videoEl.webkitEnterFullscreen();
+      }
+    }
+
+    function formatearTiempo(seg, forzarHoras = false) {
+      if (isNaN(seg) || !isFinite(seg)) return forzarHoras ? "0:00:00" : "0:00";
+      const totalSeg = Math.max(0, Math.floor(seg));
+      const hrs = Math.floor(totalSeg / 3600);
+      const min = Math.floor((totalSeg % 3600) / 60);
+      const sec = totalSeg % 60;
+
+      if (hrs > 0 || forzarHoras) {
+        return hrs + ":" + (min < 10 ? "0" : "") + min + ":" + (sec < 10 ? "0" : "") + sec;
+      }
+      return min + ":" + (sec < 10 ? "0" : "") + sec;
+    }
+
+    function actualizarTextoTiempo() {
+      const dur = videoEl.duration;
+      const tieneHoras = !isNaN(dur) && isFinite(dur) && dur >= 3600;
+      const actualStr = formatearTiempo(videoEl.currentTime, tieneHoras);
+      const totalStr = formatearTiempo(dur, tieneHoras);
+      document.getElementById("timeDisplay").textContent = actualStr + " / " + totalStr;
+    }
+
+    videoEl.addEventListener("loadedmetadata", actualizarTextoTiempo);
+
+    let ultimoGuardadoTick = 0;
+    videoEl.addEventListener("timeupdate", () => {
+      if (castSesionActiva) return;
+      if (!videoEl.duration) return;
+      const pct = (videoEl.currentTime / videoEl.duration) * 100;
+      document.getElementById("progressFill").style.width = pct + "%";
+      actualizarTextoTiempo();
+
+      const ahora = Date.now();
+      if (ahora - ultimoGuardadoTick >= 3000) {
+        ultimoGuardadoTick = ahora;
+        guardarProgresoActual();
+      }
+    });
+
+    function buscarTiempo(e) {
+      const rect = document.getElementById("progressRow").getBoundingClientRect();
+      const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+
+      if (castSesionActiva && castRemotePlayer && castRemoteController && castRemotePlayer.duration > 0) {
+        castRemotePlayer.currentTime = pos * castRemotePlayer.duration;
+        castRemoteController.seek();
+        guardarProgresoActual();
+        return;
+      }
+
+      if (!isNaN(videoEl.duration)) {
+        videoEl.currentTime = pos * videoEl.duration;
+        guardarProgresoActual();
+      }
+    }
+
+    function mostrarHudTemporal() {
+      if (videoEl.style.display === "none") return;
+      hudEl.classList.remove("hidden-hud");
+      programarOcultarHud();
+    }
+
+    function programarOcultarHud() {
+      clearTimeout(hudTimer);
+      hudTimer = setTimeout(() => {
+        if (!videoEl.paused && !castSesionActiva && !airplayActivo && !resumeOverlayEl.classList.contains("open")) {
+          hudEl.classList.add("hidden-hud");
+          document.getElementById("qualityMenu").classList.remove("show");
+          document.getElementById("volumeControl").classList.remove("open");
+        }
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
