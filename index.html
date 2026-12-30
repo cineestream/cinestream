@@ -52,6 +52,11 @@
       text-transform: uppercase; color: #fef08a; background: rgba(10, 15, 24, 0.86);
       border: 1px solid rgba(229, 193, 88, 0.56); box-shadow: 0 6px 18px rgba(2, 6, 23, 0.55); pointer-events: none;
     }
+    .badge-proximamente {
+      color: #7dd3fc;
+      background: rgba(10, 20, 36, 0.9);
+      border-color: rgba(56, 189, 248, 0.58);
+    }
     .hero-badge-nuevo { margin-bottom: 10px; padding: 5px 12px; }
     .card-badge-nuevo {
       position: absolute; top: 8px; left: 8px; z-index: 3; padding: 4px 8px; font-size: 0.62rem;
@@ -144,6 +149,7 @@
     .search-dropdown-title { font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .search-dropdown-meta { font-size: 0.76rem; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
     .search-link-tag { font-size: 0.68rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .search-upcoming-tag { font-size: 0.68rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.42); }
     .search-dropdown-empty { padding: 16px; text-align: center; font-size: 0.85rem; color: var(--muted); }
     .search-dropdown-footer { padding: 8px; background: rgba(255, 255, 255, 0.02); border-top: 1px solid rgba(148, 163, 184, 0.12); }
     .search-ver-mas-btn { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(229, 193, 88, 0.35); background: var(--accent-soft); color: #f3d57a; font-size: 0.84rem; font-weight: 700; cursor: pointer; display: flex; justify-content: center; gap: 6px; }
@@ -809,6 +815,10 @@
       return { bloqueada: restanteMs > 0, restanteMs, info };
     }
 
+    function esProximoEstreno(p) {
+      return estaBloqueadaPorEstreno(p).bloqueada;
+    }
+
     function obtenerAnioVisual(p) {
       const info = parsearFechaEstrenoExacta(p?.anio);
       if (info?.esFechaCompleta && info.anioNum) return String(info.anioNum);
@@ -964,7 +974,7 @@
       const baseSlugs = DESTACADOS_BASE.map(b => obtenerSlug(b.titulo)), mapaPorSlug = new Map();
       DESTACADOS_BASE.forEach(base => { const s = construirSlideBase(base); mapaPorSlug.set(s._slug, s); });
       const slugsSheet = [], setSheet = new Set();
-      lista.forEach(p => { if (!p || !p._slug) return; mapaPorSlug.set(p._slug, p); if (!setSheet.has(p._slug)) { setSheet.add(p._slug); slugsSheet.push(p._slug); } });
+      lista.forEach(p => { if (!p || !p._slug || esProximoEstreno(p)) return; mapaPorSlug.set(p._slug, p); if (!setSheet.has(p._slug)) { setSheet.add(p._slug); slugsSheet.push(p._slug); } });
       const slugsDisponibles = new Set([...slugsSheet, ...baseSlugs]), ahora = Date.now();
       let estado = leerEstadoHero();
       if (!estado || !estado.knownSlugs.length) {
@@ -979,30 +989,24 @@
       const firstSeen = { ...estado.firstSeen };
       const releasedPromoted = { ...(estado.releasedPromoted || {}) };
 
-      // 1. Películas nuevas en el Sheet: solo entran a novedad si NO están bloqueadas por estreno futuro
       if (nuevasSlugs.length > 0) {
         nuevasSlugs.forEach(slug => {
           knownSet.add(slug);
           const peli = mapaPorSlug.get(slug);
-          const infoEstreno = parsearFechaEstrenoExacta(peli?.anio);
-          if (infoEstreno.esEstreno && infoEstreno.timestamp > ahora) return;
           const fechaSheetMs = parsearFechaMs(peli?.fecha);
-          const refMs = infoEstreno.esEstreno ? infoEstreno.timestamp : (fechaSheetMs > 0 ? fechaSheetMs : ahora);
-          firstSeen[slug] = Math.min(refMs, ahora);
-          if (infoEstreno.esEstreno) releasedPromoted[slug] = infoEstreno.timestamp;
+          firstSeen[slug] = Math.min(fechaSheetMs > 0 ? fechaSheetMs : ahora, ahora);
           heroQueue = [slug, ...heroQueue.filter(s => s !== slug)];
         });
       }
 
-      // 2. Películas que ya estaban en el Sheet como próximo estreno y acaban de liberarse
-      slugsSheet.forEach(slug => {
-        const peli = mapaPorSlug.get(slug);
-        const infoEstreno = parsearFechaEstrenoExacta(peli?.anio);
+      peliculasTodas.forEach(peli => {
+        if (!peli?._slug || esProximoEstreno(peli)) return;
+        const infoEstreno = parsearFechaEstrenoExacta(peli.anio);
         if (!infoEstreno.esEstreno) return;
-        if (infoEstreno.timestamp <= ahora && !releasedPromoted[slug]) {
-          releasedPromoted[slug] = infoEstreno.timestamp;
-          firstSeen[slug] = infoEstreno.timestamp;
-          heroQueue = [slug, ...heroQueue.filter(s => s !== slug)];
+        if (infoEstreno.timestamp <= ahora && !releasedPromoted[peli._slug]) {
+          releasedPromoted[peli._slug] = infoEstreno.timestamp;
+          firstSeen[peli._slug] = Math.max(infoEstreno.timestamp, ahora - 1000);
+          heroQueue = [peli._slug, ...heroQueue.filter(s => s !== peli._slug)];
         }
       });
 
@@ -1022,27 +1026,32 @@
 
     function obtenerEtiquetaNovedad(p, contexto = "grid") {
       if (!p || !p._slug) return "";
-      if (estaBloqueadaPorEstreno(p).bloqueada) return "";
+      if (esProximoEstreno(p)) return contexto === "grid" ? "Próximamente" : "";
       const estado = leerEstadoHero();
       if (!estado) return "";
       const ahora = Date.now();
-      const infoEstreno = parsearFechaEstrenoExacta(p.anio);
+      const promotedMs = Number(estado.releasedPromoted?.[p._slug] || 0);
       const fechaSheetMs = parsearFechaMs(p.fecha);
       const seenMs = Number(estado.firstSeen?.[p._slug] || 0);
-      const refMs = infoEstreno.esEstreno ? infoEstreno.timestamp : (seenMs || fechaSheetMs);
+      const refMs = promotedMs || seenMs || fechaSheetMs;
       if (!refMs || refMs > ahora || (ahora - refMs) > NUEVO_MAX_AGE_MS) return "";
+      if (promotedMs && (ahora - promotedMs) <= NUEVO_MAX_AGE_MS) return "Recién agregado";
       const idxHero = estado.heroQueue.indexOf(p._slug);
       if (contexto === "hero") return idxHero === 0 ? "Recién agregado" : "Nuevo";
       return idxHero === 0 ? "Recién agregado" : (idxHero > 0 && idxHero <= 3 ? "Nuevo" : "");
     }
 
     function renderBadgeNovedadHTML(p, contexto = "grid") {
+      if (contexto === "grid" && esProximoEstreno(p)) {
+        return `<span class="badge-nuevo card-badge-nuevo badge-proximamente">⏳ Próximamente</span>`;
+      }
       const nov = obtenerEtiquetaNovedad(p, contexto);
       if (!nov) return "";
       const cls = contexto === "hero" ? "badge-nuevo hero-badge-nuevo" : "badge-nuevo card-badge-nuevo";
       return `<span class="${cls}">✦ ${escaparHTML(nov)}</span>`;
     }
     function atributosClipTarjeta(p) {
+      if (esProximoEstreno(p)) return "";
       const nov = obtenerEtiquetaNovedad(p, "grid");
       if (!nov) return "";
       const previewUrl = obtenerFuenteMiniAvance(p);
@@ -1060,9 +1069,10 @@
       });
     }
     function obtenerTop10AleatorioTemporal(lista, max = 10) {
-      const firmaActual = lista.map((p) => p._slug).join("|");
+      const liberados = lista.filter(p => !esProximoEstreno(p));
+      const firmaActual = liberados.map((p) => p._slug).join("|");
       if (top10SesionCache && top10SesionCache.firma === firmaActual) return top10SesionCache.items;
-      const copia = [...lista];
+      const copia = [...liberados];
       for (let i = copia.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [copia[i], copia[j]] = [copia[j], copia[i]];
@@ -1164,7 +1174,7 @@
       { id: "drama", titulo: "Drama, Comedia y Más", subtitulo: "Drama, comedia, historia y romance", claves: ["drama", "comedia", "biografia", "romance", "romantica", "historia", "musical", "documental"] }
     ];
 
-    let peliculas = [], mapaCategoriasGlobales = new Map(), peliculaActual = null, opcionActivaNombre = "", opcionActivaUrl = "";
+    let peliculasTodas = [], peliculas = [], mapaCategoriasGlobales = new Map(), peliculaActual = null, opcionActivaNombre = "", opcionActivaUrl = "";
     let heroSlides = [], heroIndex = 0, heroTimer = null, grupoSeleccionadoId = "";
     let hudTimer = null, toastTimer = null, spinnerGuardTimer = null, slowLoadTimer = null, searchDebounceTimer = null, ultimaFirmaCatalogo = "";
     let sesionReproduccionId = 0, streamActualResuelto = "";
@@ -1280,16 +1290,22 @@
 
     function construirSelectorCategoriasAtomic(lista) { const s = document.getElementById("filtroCategoria"), prev = s.value, conteo = new Map(); lista.forEach(p => (p._generosLista || []).forEach(g => { if (!conteo.has(g.normalizado)) conteo.set(g.normalizado, { key: g.normalizado, label: g.original }); })); mapaCategoriasGlobales = conteo; const ord = [...conteo.values()].sort((a, b) => a.label.localeCompare(b.label, "es", { sensitivity: "base" })); s.innerHTML = `<option value="" disabled ${!prev ? "selected" : ""} hidden>Categorías</option>` + ord.map(c => `<option value="${c.key}">${escaparHTML(c.label)}</option>`).join(""); if (prev && conteo.has(prev)) s.value = prev; }
 
+    function recomputarCatalogoLiberado() {
+      peliculas = ordenarCatalogoPorAnio(peliculasTodas.filter(p => !esProximoEstreno(p)));
+      construirSelectorCategoriasAtomic(peliculas);
+    }
+
     function aplicarDatosCatalogo(lista, esVivo = false) {
-      if (!Array.isArray(lista) || !lista.length) { if (!peliculas.length) document.getElementById("loader").innerHTML = "<div style='color:var(--muted);padding:40px;'>No hay películas disponibles en el catálogo.</div>"; return; }
+      if (!Array.isArray(lista) || !lista.length) { if (!peliculasTodas.length) document.getElementById("loader").innerHTML = "<div style='color:var(--muted);padding:40px;'>No hay películas disponibles en el catálogo.</div>"; return; }
       const firma = firmaListaNormalizada(lista); if (firma === ultimaFirmaCatalogo) return; ultimaFirmaCatalogo = firma;
       const prevFirstSlug = heroSlides[0]?._slug || "", conOrden = lista.map((p, idx) => ({ ...p, _ordenSheet: idx }));
-      heroSlides = obtenerDestacadosRecientes(conOrden, 4);
+      peliculasTodas = conOrden;
+      recomputarCatalogoLiberado();
+      heroSlides = obtenerDestacadosRecientes(peliculas, 4);
       if (heroSlides[0]?._slug && heroSlides[0]._slug !== prevFirstSlug) heroIndex = 0;
-      peliculas = ordenarCatalogoPorAnio(conOrden);
-      document.getElementById("loader").style.display = "none"; construirSelectorCategoriasAtomic(peliculas);
+      document.getElementById("loader").style.display = "none";
       if (!estaEnVistaDetalle()) { renderizarHeroSpotlight(); renderizarRecuadrosGeneros(); renderizarTop10Hoy(); }
-      else if (esVivo && peliculaActual) { const act = peliculas.find(p => p._slug === peliculaActual._slug); if (act) { peliculaActual = act; actualizarVistaDetalleContenido(act, true); } }
+      else if (esVivo && peliculaActual) { const act = peliculasTodas.find(p => p._slug === peliculaActual._slug); if (act) { peliculaActual = act; actualizarVistaDetalleContenido(act, true); } }
       filtrar();
     }
 
@@ -1300,9 +1316,9 @@
         .then(data => {
           const filas = Array.isArray(data) ? data : (data.data || data.peliculas || []);
           guardarCacheCatalogo(filas); aplicarDatosCatalogo(filas.map(normalizarFilaPelicula).filter(Boolean), esPolling);
-          if (!esPolling) { const slug = new URLSearchParams(window.location.search).get("p"); if (slug) { const p = peliculas.find(x => x._slug === slug) || heroSlides.find(x => x._slug === slug); if (p) abrirDetalle(p, false); } }
+          if (!esPolling) { const slug = new URLSearchParams(window.location.search).get("p"); if (slug) { const p = peliculasTodas.find(x => x._slug === slug) || heroSlides.find(x => x._slug === slug); if (p) abrirDetalle(p, false); } }
         })
-        .catch(() => { if (!peliculas.length) document.getElementById("loader").innerHTML = "<div style='color:var(--muted);padding:40px;'>Error al cargar el catálogo.</div>"; })
+        .catch(() => { if (!peliculasTodas.length) document.getElementById("loader").innerHTML = "<div style='color:var(--muted);padding:40px;'>Error al cargar el catálogo.</div>"; })
         .finally(() => { if (timeoutId) clearTimeout(timeoutId); });
     }
 
@@ -1315,10 +1331,48 @@
     window.addEventListener("beforeunload", guardarProgresoActual);
     window.addEventListener("resize", evaluarLetterboxReproductor);
 
-    function buscarPeliculasYVinculadas(texto) { const nq = normalizarTextoBusqueda(texto), cq = nq.replace(/\s+/g, ""); if (!nq) return { combinadas: [] }; const directas = [], slugs = new Set(); peliculas.forEach(p => { const tn = p._normTitulo, tc = tn.replace(/\s+/g, ""), cn = p._normCategoria; let pts = 0; if (tn.startsWith(nq) || (cq.length >= 3 && tc.startsWith(cq))) pts += 120; else if (tn.includes(nq) || (cq.length >= 3 && tc.includes(cq))) pts += 95; else if (cn.includes(nq)) pts += 55; if (pts > 0) { directas.push({ pelicula: p, pts, esVinculada: false }); slugs.add(p._slug); } }); const gens = new Set(); directas.forEach(d => (d.pelicula._generosNorm || []).forEach(g => gens.add(g))); const vinculadas = []; peliculas.forEach(p => { if (slugs.has(p._slug)) return; const c = (p._generosLista || []).filter(g => gens.has(g.normalizado)); if (c.length) vinculadas.push({ pelicula: p, pts: c.length, esVinculada: true }); }); return { combinadas: [...directas, ...vinculadas] }; }
+    function buscarPeliculasYVinculadas(texto) {
+      const nq = normalizarTextoBusqueda(texto), cq = nq.replace(/\s+/g, "");
+      if (!nq) return { combinadas: [] };
+      const directas = [], slugs = new Set();
+      peliculasTodas.forEach(p => {
+        const tn = p._normTitulo, tc = tn.replace(/\s+/g, ""), cn = p._normCategoria;
+        let pts = 0;
+        if (tn.startsWith(nq) || (cq.length >= 3 && tc.startsWith(cq))) pts += 120;
+        else if (tn.includes(nq) || (cq.length >= 3 && tc.includes(cq))) pts += 95;
+        else if (cn.includes(nq)) pts += 55;
+        if (pts > 0) { directas.push({ pelicula: p, pts, esVinculada: false, esProximo: esProximoEstreno(p) }); slugs.add(p._slug); }
+      });
+      const gens = new Set();
+      directas.forEach(d => (d.pelicula._generosNorm || []).forEach(g => gens.add(g)));
+      const vinculadas = [];
+      peliculas.forEach(p => {
+        if (slugs.has(p._slug)) return;
+        const c = (p._generosLista || []).filter(g => gens.has(g.normalizado));
+        if (c.length) vinculadas.push({ pelicula: p, pts: c.length, esVinculada: true, esProximo: false });
+      });
+      return { combinadas: [...directas, ...vinculadas] };
+    }
     function actualizarEstadoVisualInputBusqueda() { document.getElementById("searchForm").classList.toggle("has-text", Boolean(document.getElementById("buscador").value.trim())); }
     function cerrarDropdownBusqueda() { document.getElementById("searchDropdown").classList.remove("open"); }
-    function renderizarDropdownBusqueda() { const texto = document.getElementById("buscador").value.trim(); actualizarEstadoVisualInputBusqueda(); if (!texto) { cerrarDropdownBusqueda(); return; } const { combinadas } = buscarPeliculasYVinculadas(texto), listEl = document.getElementById("searchDropdownList"); if (!combinadas.length) { listEl.innerHTML = `<div class="search-dropdown-empty">Sin coincidencias.</div>`; document.getElementById("searchDropdownFooter").style.display = "none"; document.getElementById("searchDropdown").classList.add("open"); return; } listEl.innerHTML = ""; combinadas.slice(0, LIMITE_DROPDOWN).forEach(item => { const p = item.pelicula, b = document.createElement("button"); b.type = "button"; b.className = "search-dropdown-item"; b.innerHTML = `<img src="${escaparHTML(normalizarUrlPoster(p.poster))}" referrerpolicy="no-referrer"><div class="search-dropdown-info"><div class="search-dropdown-title">${escaparHTML(p.titulo)}</div><div class="search-dropdown-meta"><span>${escaparHTML(obtenerAnioVisual(p))}</span>${item.esVinculada ? '<span class="search-link-tag">Vinculada</span>' : ""}</div></div>`; b.onclick = () => { cerrarDropdownBusqueda(); abrirDetalle(p, true); }; listEl.appendChild(b); }); document.getElementById("dropdownVerMasCount").textContent = `(${combinadas.length})`; document.getElementById("searchDropdownFooter").style.display = "block"; document.getElementById("searchDropdown").classList.add("open"); }
+    function renderizarDropdownBusqueda() {
+      const texto = document.getElementById("buscador").value.trim();
+      actualizarEstadoVisualInputBusqueda();
+      if (!texto) { cerrarDropdownBusqueda(); return; }
+      const { combinadas } = buscarPeliculasYVinculadas(texto), listEl = document.getElementById("searchDropdownList");
+      if (!combinadas.length) { listEl.innerHTML = `<div class="search-dropdown-empty">Sin coincidencias.</div>`; document.getElementById("searchDropdownFooter").style.display = "none"; document.getElementById("searchDropdown").classList.add("open"); return; }
+      listEl.innerHTML = "";
+      combinadas.slice(0, LIMITE_DROPDOWN).forEach(item => {
+        const p = item.pelicula, esProx = esProximoEstreno(p), b = document.createElement("button");
+        b.type = "button"; b.className = "search-dropdown-item";
+        b.innerHTML = `<img src="${escaparHTML(normalizarUrlPoster(p.poster))}" referrerpolicy="no-referrer"><div class="search-dropdown-info"><div class="search-dropdown-title">${escaparHTML(p.titulo)}</div><div class="search-dropdown-meta"><span>${escaparHTML(obtenerAnioVisual(p))}</span>${esProx ? '<span class="search-upcoming-tag">Próximamente</span>' : (item.esVinculada ? '<span class="search-link-tag">Vinculada</span>' : "")}</div></div>`;
+        b.onclick = () => { cerrarDropdownBusqueda(); abrirDetalle(p, true); };
+        listEl.appendChild(b);
+      });
+      document.getElementById("dropdownVerMasCount").textContent = `(${combinadas.length})`;
+      document.getElementById("searchDropdownFooter").style.display = "block";
+      document.getElementById("searchDropdown").classList.add("open");
+    }
     function manejarTeclasBusqueda(e) { if (e.key === "Escape") cerrarDropdownBusqueda(); }
     function alEscribirBusqueda() { limiteCatalogoVisible = PASO_CATALOGO_VER_MAS; renderizarDropdownBusqueda(); clearTimeout(searchDebounceTimer); searchDebounceTimer = setTimeout(() => { if (!estaEnVistaDetalle()) filtrar(); }, 110); }
     function alEnfocarBusqueda() { if (document.getElementById("buscador").value.trim()) renderizarDropdownBusqueda(); }
@@ -1361,7 +1415,7 @@
         rowsEl.style.display = "flex"; hidratarMiniAvancesNovedades(); return;
       }
       rowsEl.style.display = "none";
-      const { combinadas } = texto ? buscarPeliculasYVinculadas(texto) : { combinadas: peliculas.map(p => ({ pelicula: p, esVinculada: false })) };
+      const { combinadas } = texto ? buscarPeliculasYVinculadas(texto) : { combinadas: peliculasTodas.map(p => ({ pelicula: p, esVinculada: false, esProximo: esProximoEstreno(p) })) };
       const filtradas = combinadas.filter(i => !catKey || (i.pelicula._generosNorm || []).includes(catKey)), base = filtradas.slice(0, limiteCatalogoVisible);
       bannerEl.style.display = "block";
       document.getElementById("searchBannerTitle").textContent = texto ? `Resultados para "${texto}"` : `Género: ${mapaCategoriasGlobales.get(catKey)?.label || catKey}`;
@@ -1376,13 +1430,14 @@
       const heroActivoSlug = heroSlides[heroIndex]?._slug || "";
       cont.innerHTML = lista.map((item, idx) => {
         const p = item.pelicula || item;
-        const badgeHTML = p._slug === heroActivoSlug ? "" : renderBadgeNovedadHTML(p, "grid");
-        return `<article class="card"${atributosClipTarjeta(p)} onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">${badgeHTML}<div class="card-poster-wrap"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${idx < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer"></div><div class="card-info"><div class="card-title">${escaparHTML(p.titulo)}</div><div class="card-rating">${escaparHTML(formatearCalificacion(p))}</div><div class="card-meta">${escaparHTML([obtenerAnioVisual(p), (p._generosCanonicos || []).slice(0, 2).join(" · ")].filter(Boolean).join(" • "))}</div>${item.esVinculada ? '<span class="card-linked-badge">Vinculada</span>' : ""}</div></article>`;
+        const esProx = esProximoEstreno(p);
+        const badgeHTML = (!esProx && p._slug === heroActivoSlug) ? "" : renderBadgeNovedadHTML(p, "grid");
+        return `<article class="card"${atributosClipTarjeta(p)} onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">${badgeHTML}<div class="card-poster-wrap"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${idx < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer"></div><div class="card-info"><div class="card-title">${escaparHTML(p.titulo)}</div><div class="card-rating">${escaparHTML(formatearCalificacion(p))}</div><div class="card-meta">${escaparHTML([obtenerAnioVisual(p), (p._generosCanonicos || []).slice(0, 2).join(" · ")].filter(Boolean).join(" • "))}</div>${(!esProx && item.esVinculada) ? '<span class="card-linked-badge">Vinculada</span>' : ""}</div></article>`;
       }).join("");
       hidratarMiniAvancesNovedades();
     }
 
-    function abrirDetallePorSlug(slug) { const p = peliculas.find(x => x._slug === slug) || heroSlides.find(x => x._slug === slug); if (p) abrirDetalle(p, true); }
+    function abrirDetallePorSlug(slug) { const p = peliculasTodas.find(x => x._slug === slug) || heroSlides.find(x => x._slug === slug); if (p) abrirDetalle(p, true); }
     function actualizarVistaDetalleContenido(p, mantener = false) {
       document.title = `${p.titulo} — CineStream`; const poster = normalizarUrlPoster(p.poster);
       document.getElementById("dPoster").src = poster; document.getElementById("heroBackdrop").style.backgroundImage = `url('${poster}')`;
@@ -1451,9 +1506,9 @@
       if (aviso) {
         const fechaLegible = estado.info?.fecha ? estado.info.fecha.toLocaleString("es-EC", { dateStyle: "full", timeStyle: "short" }) : "";
         aviso.innerHTML = `
-          <div class="options-title">Estreno programado</div>
+          <div class="options-title">Próximamente</div>
           <div class="embargo-timer">${formatearCuentaRegresiva(estado.restanteMs)}</div>
-          <div style="color:var(--muted);font-size:0.88rem;">La película se habilitará automáticamente el <strong>${escaparHTML(fechaLegible)}</strong>.</div>
+          <div style="color:var(--muted);font-size:0.88rem;">Al liberarse el video (<strong>${escaparHTML(fechaLegible)}</strong>), entrará al catálogo como <strong>Recién agregado</strong>.</div>
         `;
       }
       const tieneTrailer = Boolean(peliculaActual.trailer || (peliculaActual.opciones || []).some(o => /tr[aá]iler/i.test(o.nombre)));
@@ -1623,25 +1678,50 @@
     function promoverEstrenosLiberados() {
       const ahora = Date.now();
       let huboLiberacion = false;
+      const estado = leerEstadoHero() || {
+        version: 4,
+        heroQueue: DESTACADOS_BASE.map(b => obtenerSlug(b.titulo)),
+        knownSlugs: [],
+        firstSeen: {},
+        releasedPromoted: {}
+      };
+      const firstSeen = { ...(estado.firstSeen || {}) };
+      const releasedPromoted = { ...(estado.releasedPromoted || {}) };
+      let heroQueue = [...(estado.heroQueue || [])];
+      const knownSet = new Set(estado.knownSlugs || []);
 
-      peliculas.forEach((p) => {
+      peliculasTodas.forEach((p) => {
         const info = parsearFechaEstrenoExacta(p.anio);
         if (!info.esEstreno || info.timestamp > ahora) return;
         huboLiberacion = true;
         if (info.anioNum) p.anio = String(info.anioNum);
+        releasedPromoted[p._slug] = info.timestamp;
+        firstSeen[p._slug] = Math.max(info.timestamp, ahora - 1000);
+        knownSet.add(p._slug);
+        heroQueue = [p._slug, ...heroQueue.filter(s => s !== p._slug)];
       });
 
       if (!huboLiberacion) return false;
 
+      guardarEstadoHero({
+        version: 4,
+        heroQueue: heroQueue.slice(0, 4),
+        knownSlugs: Array.from(knownSet),
+        firstSeen,
+        releasedPromoted
+      });
+
+      recomputarCatalogoLiberado();
       heroSlides = obtenerDestacadosRecientes(peliculas, 4);
       heroIndex = 0;
+
       if (!estaEnVistaDetalle()) {
         renderizarHeroSpotlight();
         renderizarRecuadrosGeneros();
         renderizarTop10Hoy();
         filtrar();
       } else if (peliculaActual) {
-        const act = peliculas.find(x => x._slug === peliculaActual._slug);
+        const act = peliculasTodas.find(x => x._slug === peliculaActual._slug);
         if (act) {
           peliculaActual = act;
           renderizarBotonesOpciones(act, false);
@@ -1652,10 +1732,10 @@
 
     function renderizarProximosEstrenos() {
       const sec = document.getElementById("upcomingSection"), grid = document.getElementById("upcomingGrid");
-      if (!sec || !grid || estaEnVistaDetalle() || !Array.isArray(peliculas)) { if (sec) sec.style.display = "none"; return; }
+      if (!sec || !grid || estaEnVistaDetalle() || !Array.isArray(peliculasTodas)) { if (sec) sec.style.display = "none"; return; }
 
       const recordatorios = new Set(leerRecordatorios()), ahora = Date.now(), pendientes = [];
-      peliculas.forEach((p) => {
+      peliculasTodas.forEach((p) => {
         const info = parsearFechaEstrenoExacta(p.anio);
         if (!info.esEstreno) return;
         const diffMs = info.timestamp - ahora;
@@ -1722,7 +1802,7 @@
     }
 
     function abrirSoloTrailerEstreno(slug, trailerUrl) {
-      const base = peliculas.find((x) => x._slug === slug);
+      const base = peliculasTodas.find((x) => x._slug === slug);
       if (!base) return;
       const copia = { ...base, opciones: trailerUrl ? [{ nombre: "Tráiler", url: trailerUrl }] : [] };
       abrirDetalle(copia, true);
@@ -1748,6 +1828,7 @@
   </script>
 </body>
 </html>
+
 
 
 
