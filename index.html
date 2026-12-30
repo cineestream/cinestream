@@ -71,110 +71,28 @@
     .snowflake { position: absolute; top: -14px; border-radius: 999px; background: radial-gradient(circle, #fef08a 25%, rgba(229, 193, 88, 0.45) 100%); animation: snowFall linear infinite; will-change: transform; }
     @keyframes snowFall { 0% { transform: translate3d(0, -16px, 0); opacity: 0; } 12% { opacity: 0.85; } 100% { transform: translate3d(var(--drift, 24px), 105vh, 0); opacity: 0.1; } }
 
-    /* INTRO ANIMADA FIN DE AÑO 2026 -> FUEGOS -> 2027 */
     #nyIntroOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 140;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(229, 193, 88, 0.22), rgba(8, 11, 18, 0.94) 62%, #05070c 100%);
-      opacity: 1;
-      visibility: visible;
-      transition: opacity 0.7s ease, visibility 0.7s ease;
+      position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, rgba(229, 193, 88, 0.22), rgba(8, 11, 18, 0.94) 62%, #05070c 100%);
+      opacity: 1; visibility: visible; transition: opacity 0.7s ease, visibility 0.7s ease;
     }
-    #nyIntroOverlay.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    #nyFireworksCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-    .ny-stage {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      text-align: center;
-      padding: 24px;
-    }
-    .ny-kicker {
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: #fde68a;
-      background: rgba(16, 22, 34, 0.72);
-      border: 1px solid rgba(229, 193, 88, 0.42);
-      padding: 6px 14px;
-      border-radius: 999px;
-    }
-    .ny-year-slot {
-      position: relative;
-      height: clamp(5.2rem, 15vw, 9.6rem);
-      min-width: min(520px, 90vw);
-      display: grid;
-      place-items: center;
-    }
+    #nyIntroOverlay.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    #nyFireworksCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .ny-stage { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 24px; }
+    .ny-kicker { font-size: 0.78rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: #fde68a; background: rgba(16, 22, 34, 0.72); border: 1px solid rgba(229, 193, 88, 0.42); padding: 6px 14px; border-radius: 999px; }
+    .ny-year-slot { position: relative; height: clamp(5.2rem, 15vw, 9.6rem); min-width: min(520px, 90vw); display: grid; place-items: center; }
     .ny-year {
-      position: absolute;
-      font-size: clamp(4.6rem, 14vw, 8.8rem);
-      font-weight: 950;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
+      position: absolute; font-size: clamp(4.6rem, 14vw, 8.8rem); font-weight: 950; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums;
       background: linear-gradient(135deg, #ffffff 0%, #fde68a 42%, #e5c158 75%, #fb7185 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 0 28px rgba(229, 193, 88, 0.45));
-      opacity: 0;
-      transform: translateY(26px) scale(0.88);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 28px rgba(229, 193, 88, 0.45)); opacity: 0; transform: translateY(26px) scale(0.88);
     }
-    .ny-year.y2026 {
-      animation: yearOut2026 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .ny-year.y2027 {
-      animation: yearIn2027 1.85s cubic-bezier(0.16, 1, 0.3, 1) 1.05s forwards;
-    }
-    @keyframes yearOut2026 {
-      0% { opacity: 0; transform: translateY(22px) scale(0.92); filter: blur(4px); }
-      25% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-      72% { opacity: 1; transform: translateY(0) scale(1.03); }
-      100% { opacity: 0; transform: translateY(-48px) scale(1.18); filter: blur(10px); }
-    }
-    @keyframes yearIn2027 {
-      0% { opacity: 0; transform: translateY(44px) scale(0.76); filter: blur(10px); }
-      35% { opacity: 1; transform: translateY(-4px) scale(1.08); filter: blur(0); }
-      70% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 1; transform: translateY(0) scale(1.02); }
-    }
-    .ny-subtitle {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: #e2e8f0;
-      letter-spacing: 0.4px;
-    }
-    .ny-skip-btn {
-      margin-top: 8px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(16, 22, 34, 0.78);
-      color: #f8fafc;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .ny-year.y2026 { animation: yearOut2026 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .ny-year.y2027 { animation: yearIn2027 1.85s cubic-bezier(0.16, 1, 0.3, 1) 1.05s forwards; }
+    @keyframes yearOut2026 { 0% { opacity: 0; transform: translateY(22px) scale(0.92); filter: blur(4px); } 25% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } 72% { opacity: 1; transform: translateY(0) scale(1.03); } 100% { opacity: 0; transform: translateY(-48px) scale(1.18); filter: blur(10px); } }
+    @keyframes yearIn2027 { 0% { opacity: 0; transform: translateY(44px) scale(0.76); filter: blur(10px); } 35% { opacity: 1; transform: translateY(-4px) scale(1.08); filter: blur(0); } 70% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 1; transform: translateY(0) scale(1.02); } }
+    .ny-subtitle { font-size: 0.96rem; font-weight: 700; color: #e2e8f0; letter-spacing: 0.4px; }
+    .ny-skip-btn { margin-top: 8px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(16, 22, 34, 0.78); color: #f8fafc; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 
     #maintenanceScreen { display: none; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; text-align: center; }
     body.maintenance-mode #maintenanceScreen { display: flex; }
@@ -273,14 +191,7 @@
     .top10-title { font-size: clamp(1.35rem, 2.3vw, 1.8rem); font-weight: 900; letter-spacing: -0.02em; }
     .top10-browse-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06); color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .top10-carousel-wrap { position: relative; display: flex; align-items: center; }
-    .top10-arrow {
-      position: absolute; top: 50%; right: 8px; transform: translateY(-50%); z-index: 6;
-      width: 44px; height: 44px; border-radius: 50%;
-      border: 1px solid rgba(229, 193, 88, 0.45); background: rgba(16, 22, 34, 0.9);
-      color: var(--accent); font-size: 1.5rem;
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; box-shadow: 0 12px 28px rgba(2, 6, 23, 0.72);
-    }
+    .top10-arrow { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); z-index: 6; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(229, 193, 88, 0.45); background: rgba(16, 22, 34, 0.9); color: var(--accent); font-size: 1.5rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 12px 28px rgba(2, 6, 23, 0.72); }
     @media (hover: none) and (pointer: coarse) { .top10-arrow { display: none !important; } }
     .top10-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 310px); gap: 22px; overflow-x: auto; scroll-behavior: smooth; padding: 10px 2px 14px; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; width: 100%; }
     .top10-track::-webkit-scrollbar { display: none; }
@@ -326,6 +237,7 @@
     .card-rating { font-size: 0.75rem; color: #f3d57a; font-weight: 700; }
     .card-linked-badge { align-self: flex-start; margin-top: 2px; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(229, 193, 88, 0.3); }
 
+    /* PRÓXIMOS ESTRENOS ADAPTADO (tarjetas 2/3 + estética liquid glass) */
     .upcoming-section-wrap {
       max-width: 1360px; margin: 16px auto 28px;
       padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
@@ -333,20 +245,36 @@
     }
     .upcoming-panel {
       border-radius: 24px; padding: 22px;
-      background: linear-gradient(135deg, rgba(10, 22, 42, 0.96) 0%, rgba(16, 22, 34, 0.94) 55%, rgba(8, 36, 56, 0.88) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.42); box-shadow: 0 20px 48px rgba(2, 6, 23, 0.65);
+      background: linear-gradient(135deg, rgba(16, 22, 34, 0.94) 0%, rgba(12, 24, 42, 0.92) 60%, rgba(18, 28, 48, 0.9) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 20px 48px rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(12px);
     }
-    .upcoming-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-    .upcoming-title { font-size: 1.32rem; font-weight: 900; color: #e0f2fe; }
-    .upcoming-sub { font-size: 0.82rem; color: #7dd3fc; font-weight: 600; }
-    .upcoming-grid { display: grid; grid-template-columns: 1.45fr repeat(3, 1fr); gap: 14px; }
-    .upcoming-card { position: relative; border-radius: 18px; overflow: hidden; background: var(--surface); border: 1px solid rgba(125, 211, 252, 0.25); display: flex; flex-direction: column; justify-content: flex-end; min-height: 290px; }
-    .upcoming-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
-    .upcoming-card-grad { position: relative; z-index: 1; padding: 16px; background: linear-gradient(180deg, transparent 0%, rgba(8, 11, 18, 0.88) 45%, rgba(8, 11, 18, 0.98) 100%); display: flex; flex-direction: column; gap: 8px; }
-    .upcoming-countdown { align-self: flex-start; font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); color: #bae6fd; }
-    .upcoming-name { font-size: 1rem; font-weight: 800; line-height: 1.2; }
-    .upcoming-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .upcoming-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.08); color: var(--text); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .upcoming-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .upcoming-title { font-size: 1.32rem; font-weight: 900; color: var(--text); }
+    .upcoming-sub { font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .upcoming-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 16px; }
+    .upcoming-card {
+      position: relative; border-radius: 16px; overflow: hidden;
+      background: rgba(20, 26, 40, 0.82); border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; flex-direction: column; transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    @media (hover: hover) {
+      .upcoming-card:hover { transform: translateY(-4px); border-color: rgba(229, 193, 88, 0.52); }
+    }
+    .upcoming-poster-wrap { position: relative; aspect-ratio: 2 / 3; background: #0d111a; cursor: pointer; overflow: hidden; }
+    .upcoming-poster-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+    .upcoming-countdown {
+      position: absolute; top: 10px; left: 10px; z-index: 2;
+      font-size: 0.7rem; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+      background: rgba(8, 11, 18, 0.84); border: 1px solid rgba(229, 193, 88, 0.45); color: #fde68a;
+    }
+    .upcoming-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .upcoming-name { font-size: 0.92rem; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+    .upcoming-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted); }
+    .upcoming-rating { color: #f3d57a; font-weight: 700; }
+    .upcoming-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 2px; }
+    .upcoming-btn { flex: 1; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06); color: var(--text); font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .upcoming-btn.primary { background: var(--accent-soft); border-color: rgba(229, 193, 88, 0.55); color: #f3d57a; }
     .upcoming-btn.active { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7; }
 
@@ -505,8 +433,7 @@
       #buscador { padding: 10px 66px 10px 38px; font-size: 16px; }
       .hero-spotlight-wrap, .top10-section-wrap, .rows-container, .search-banner-wrap, .upcoming-section-wrap, .catalog-ver-mas-wrap, .skeleton-grid { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
       .top10-arrow { display: none !important; }
-      .upcoming-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .upcoming-card:first-child { grid-column: 1 / -1; min-height: 240px; }
+      .upcoming-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .genre-pills-wrap { margin-top: 14px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); gap: 8px; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
       .genre-pills-wrap::-webkit-scrollbar { display: none; }
       .genre-pill-box { padding: 10px 16px; font-size: 0.84rem; border-radius: 14px; scroll-snap-align: start; }
@@ -617,8 +544,11 @@
   <section class="upcoming-section-wrap" id="upcomingSection" aria-label="Próximos estrenos">
     <div class="upcoming-panel">
       <div class="upcoming-header">
-        <h2 class="upcoming-title">Próximos estrenos</h2>
-        <span class="upcoming-sub" id="upcomingSubtitle">Fechas desde hoja Peliculas (YYYY/MM/DD) • Tráilers y recordatorios</span>
+        <div>
+          <h2 class="upcoming-title">Próximos estrenos</h2>
+          <p class="upcoming-sub" id="upcomingSubtitle">Tráilers, fechas estimadas y recordatorios</p>
+        </div>
+        <button type="button" class="header-chip-btn" id="btnSoloProximos" onclick="alternarFiltroProximos()">Ver todo</button>
       </div>
       <div class="upcoming-grid" id="upcomingGrid"></div>
     </div>
@@ -652,7 +582,7 @@
           <div class="cinema-stage" id="cinemaStage" onclick="mostrarHudTemporal()" oncontextmenu="return false;">
             <img id="stageBlurBg" class="stage-blur-bg" alt="" referrerpolicy="no-referrer" decoding="async" aria-hidden="true">
             <div class="stage-blur-scrim" aria-hidden="true"></div>
-            <video id="nativeVideo" playsinline webkit-playsinline x-webkit-airplay="allow" airplay="allow" preload="metadata" disableRemotePlayback="false" controlsList="nodownload noplaybackrate"></video>
+            <video id="nativeVideo" playsinline webkit-playsinline x-webkit-airplay="allow" airplay="allow" preload="metadata" controlsList="nodownload noplaybackrate"></video>
             <iframe id="fallbackIframe" style="display:none;" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; airplay" allowfullscreen webkitallowfullscreen></iframe>
             <button type="button" class="mobile-exit-fs-btn" id="mobileExitFsBtn" onclick="event.stopPropagation(); salirPantallaCompletaMovil();">✕ Salir</button>
             <div class="buffering-spinner" id="bufferingSpinner" aria-hidden="true"></div>
@@ -740,8 +670,8 @@
       <div class="modal-top"><div><h3 class="modal-title">♥ Apoya a CineStream</h3><p class="modal-sub">Tu aporte mantiene los servidores activos.</p></div><button type="button" class="modal-close" onclick="cerrarModalDonacion()">✕</button></div>
       <div class="security-badges"><span class="sec-badge">🔒 Cifrado E2E</span><span class="sec-badge one-time">✓ Pago único</span></div>
       <div class="ecuador-transfer-card">
-        <div class="ec-transfer-header"><span class="ec-badge">🇪🇨 Valido para Ecuador</span><span class="ec-method-tag">Transferencia / Depósito</span></div>
-        <div class="ec-account-row"><div><span class="ec-account-label">N Cuenta:</span> <strong class="ec-account-number">2214033962</strong></div><button type="button" class="ec-copy-btn" id="ecCopyBtn" onclick="copiarCuentaEcuador()">Copiar</button></div>
+        <div class="ec-transfer-header"><span class="ec-badge">🇪🇨 Válido para Ecuador</span><span class="ec-method-tag">Transferencia / Depósito</span></div>
+        <div class="ec-account-row"><div><span class="ec-account-label">N.º Cuenta:</span> <strong class="ec-account-number">2214033962</strong></div><button type="button" class="ec-copy-btn" id="ecCopyBtn" onclick="copiarCuentaEcuador()">Copiar</button></div>
       </div>
       <div class="donate-divider">O apoya en línea en USD</div>
       <div class="amount-grid">
@@ -799,7 +729,7 @@
     else if (esAndroid) document.body.classList.add("platform-android");
     else document.body.classList.add("platform-desktop");
 
-    let heroStateCache = null, modoImagenIdx = 0, soloGuardadosActivo = false, top10SesionCache = null;
+    let heroStateCache = null, modoImagenIdx = 0, soloGuardadosActivo = false, soloProximosActivo = false, top10SesionCache = null;
     const posterCache = new Map(), previewClipCache = new Map();
     let previewObserver = null;
 
@@ -939,6 +869,7 @@
     }
     function alternarFiltroGuardados() {
       soloGuardadosActivo = !soloGuardadosActivo;
+      if (soloGuardadosActivo) soloProximosActivo = false;
       document.getElementById("savedHeaderBtn")?.classList.toggle("active-filter", soloGuardadosActivo);
       document.getElementById("dockSaved")?.classList.toggle("active", soloGuardadosActivo);
       if (estaEnVistaDetalle()) volverAlCatalogo(); else filtrar();
@@ -1028,9 +959,7 @@
     }
     function obtenerTop10AleatorioTemporal(lista, max = 10) {
       const firmaActual = lista.map((p) => p._slug).join("|");
-      if (top10SesionCache && top10SesionCache.firma === firmaActual) {
-        return top10SesionCache.items;
-      }
+      if (top10SesionCache && top10SesionCache.firma === firmaActual) return top10SesionCache.items;
       const copia = [...lista];
       for (let i = copia.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1058,108 +987,30 @@
       const overlay = document.getElementById("nyIntroOverlay");
       if (!overlay || overlay.classList.contains("hide")) return;
       overlay.classList.add("hide");
-      clearTimeout(nyCloseTimer);
-      clearTimeout(nySubtitleTimer);
+      clearTimeout(nyCloseTimer); clearTimeout(nySubtitleTimer);
       if (nyRafId) { cancelAnimationFrame(nyRafId); nyRafId = null; }
     }
 
     (function initFinDeAno2026To2027() {
       crearNieveGlobal();
-      const overlay = document.getElementById("nyIntroOverlay");
-      const canvas = document.getElementById("nyFireworksCanvas");
-      const subEl = document.getElementById("nySubtitle");
+      const overlay = document.getElementById("nyIntroOverlay"), canvas = document.getElementById("nyFireworksCanvas"), subEl = document.getElementById("nySubtitle");
       if (!overlay || !canvas) return;
-
-      const ctx = canvas.getContext("2d");
-      const palette = ["#fde68a", "#e5c158", "#fb7185", "#38bdf8", "#a78bfa", "#34d399"];
-      const sparks = [];
+      const ctx = canvas.getContext("2d"), palette = ["#fde68a", "#e5c158", "#fb7185", "#38bdf8", "#a78bfa", "#34d399"], sparks = [];
       let width = 0, height = 0, startTime = performance.now();
-
-      const resize = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = canvas.clientWidth || window.innerWidth;
-        height = canvas.clientHeight || window.innerHeight;
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      };
-      resize();
-      window.addEventListener("resize", resize);
-
-      const spawnBurst = (cx, cy, count = 34) => {
-        const baseColor = palette[Math.floor(Math.random() * palette.length)];
-        for (let i = 0; i < count; i++) {
-          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-          const speed = 1.6 + Math.random() * 4.8;
-          sparks.push({
-            x: cx,
-            y: cy,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            alpha: 1,
-            decay: 0.015 + Math.random() * 0.018,
-            color: i % 5 === 0 ? "#ffffff" : baseColor,
-            size: 1.8 + Math.random() * 2.2
-          });
-        }
-      };
-
-      const burstSchedule = [
-        [1050, 0.32, 0.32],
-        [1250, 0.72, 0.28],
-        [1450, 0.5, 0.24],
-        [1850, 0.24, 0.42],
-        [2150, 0.78, 0.38],
-        [2550, 0.5, 0.32]
-      ];
-      const triggered = new Set();
-
-      nySubtitleTimer = setTimeout(() => {
-        if (subEl) subEl.textContent = "¡Feliz Año Nuevo 2027!";
-      }, 1550);
-
+      const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, 2); width = canvas.clientWidth || window.innerWidth; height = canvas.clientHeight || window.innerHeight; canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+      resize(); window.addEventListener("resize", resize);
+      const spawnBurst = (cx, cy, count = 34) => { const baseColor = palette[Math.floor(Math.random() * palette.length)]; for (let i = 0; i < count; i++) { const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25, speed = 1.6 + Math.random() * 4.8; sparks.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, decay: 0.015 + Math.random() * 0.018, color: i % 5 === 0 ? "#ffffff" : baseColor, size: 1.8 + Math.random() * 2.2 }); } };
+      const burstSchedule = [[1050, 0.32, 0.32], [1250, 0.72, 0.28], [1450, 0.5, 0.24], [1850, 0.24, 0.42], [2150, 0.78, 0.38], [2550, 0.5, 0.32]], triggered = new Set();
+      nySubtitleTimer = setTimeout(() => { if (subEl) subEl.textContent = "¡Feliz Año Nuevo 2027!"; }, 1550);
       const tick = (now) => {
         if (overlay.classList.contains("hide")) return;
-        const elapsed = now - startTime;
-
-        ctx.clearRect(0, 0, width, height);
-        ctx.fillStyle = "rgba(8, 11, 18, 0.22)";
-        ctx.fillRect(0, 0, width, height);
-
-        burstSchedule.forEach(([ms, rx, ry], idx) => {
-          if (elapsed >= ms && !triggered.has(idx)) {
-            triggered.add(idx);
-            spawnBurst(width * rx, height * ry, esMovil ? 24 : 40);
-          }
-        });
-
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const s = sparks[i];
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vy += 0.055;
-          s.vx *= 0.985;
-          s.alpha -= s.decay;
-          if (s.alpha <= 0) {
-            sparks.splice(i, 1);
-            continue;
-          }
-          ctx.globalAlpha = Math.max(0, s.alpha);
-          ctx.fillStyle = s.color;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-
-        nyRafId = requestAnimationFrame(tick);
+        const elapsed = now - startTime; ctx.clearRect(0, 0, width, height); ctx.fillStyle = "rgba(8, 11, 18, 0.22)"; ctx.fillRect(0, 0, width, height);
+        burstSchedule.forEach(([ms, rx, ry], idx) => { if (elapsed >= ms && !triggered.has(idx)) { triggered.add(idx); spawnBurst(width * rx, height * ry, esMovil ? 24 : 40); } });
+        for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.x += s.vx; s.y += s.vy; s.vy += 0.055; s.vx *= 0.985; s.alpha -= s.decay; if (s.alpha <= 0) { sparks.splice(i, 1); continue; } ctx.globalAlpha = Math.max(0, s.alpha); ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 1; nyRafId = requestAnimationFrame(tick);
       };
       nyRafId = requestAnimationFrame(tick);
-
-      nyCloseTimer = setTimeout(() => {
-        cerrarIntroFinDeAno();
-        window.removeEventListener("resize", resize);
-      }, esMovil ? 3300 : 3900);
+      nyCloseTimer = setTimeout(() => { cerrarIntroFinDeAno(); window.removeEventListener("resize", resize); }, esMovil ? 3300 : 3900);
     })();
 
     const MODO_MANTENIMIENTO = false, CLAVE_PREVIEW = "cinestream-dev";
@@ -1285,7 +1136,7 @@
 
     function renderizarTop10Hoy() {
       const sec = document.getElementById("top10Section");
-      if (estaEnVistaDetalle() || !peliculas.length || soloGuardadosActivo || document.getElementById("buscador").value.trim() || document.getElementById("filtroCategoria").value || grupoSeleccionadoId) {
+      if (estaEnVistaDetalle() || !peliculas.length || soloGuardadosActivo || soloProximosActivo || document.getElementById("buscador").value.trim() || document.getElementById("filtroCategoria").value || grupoSeleccionadoId) {
         sec.style.display = "none";
         return;
       }
@@ -1317,10 +1168,10 @@
       GRUPOS_CATEGORIAS.forEach(g => { const count = peliculas.filter(p => (p._generosNorm || []).some(gn => g.claves.includes(gn))).length; if (!count) return; html += `<button type="button" class="genre-pill-box ${grupoSeleccionadoId === g.id ? "active" : ""}" onclick="seleccionarGrupoGenero('${g.id}')">${escaparHTML(g.titulo)}</button>`; });
       bar.innerHTML = html; bar.style.display = "flex";
     }
-    function seleccionarGrupoGenero(id) { grupoSeleccionadoId = id; renderizarRecuadrosGeneros(); filtrar(); }
+    function seleccionarGrupoGenero(id) { grupoSeleccionadoId = id; soloProximosActivo = false; renderizarRecuadrosGeneros(); filtrar(); }
     function moverCarrusel(trackId, dir) { const tr = document.getElementById(trackId); if (tr) tr.scrollBy({ left: dir * Math.max(300, Math.floor(tr.clientWidth * 0.78)), behavior: "smooth" }); }
     function setDockActive(id) { document.querySelectorAll(".dock-item").forEach(b => b.classList.toggle("active", b.id === id)); }
-    function irDockInicio() { soloGuardadosActivo = false; document.getElementById("savedHeaderBtn")?.classList.remove("active-filter"); limpiarFiltrosActivos(); setDockActive("dockHome"); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    function irDockInicio() { soloGuardadosActivo = false; soloProximosActivo = false; document.getElementById("savedHeaderBtn")?.classList.remove("active-filter"); limpiarFiltrosActivos(); setDockActive("dockHome"); window.scrollTo({ top: 0, behavior: "smooth" }); }
     function irDockCatalogo() { setDockActive("dockCatalog"); document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
     function irDockTop10() { setDockActive("dockTop10"); document.getElementById("top10Section")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
     function irDockBusqueda() { setDockActive("dockSearch"); const inp = document.getElementById("buscador"); inp?.focus(); inp?.scrollIntoView({ behavior: "smooth", block: "center" }); }
@@ -1372,9 +1223,9 @@
     function ejecutarBusquedaCompleta(e) { if (e && e.preventDefault) e.preventDefault(); cerrarDropdownBusqueda(); if (estaEnVistaDetalle()) volverAlCatalogo(); filtrar(); }
     function expandirMasResultadosCatalogo() { limiteCatalogoVisible += PASO_CATALOGO_VER_MAS; filtrar(); }
     function limpiarBusqueda() { document.getElementById("buscador").value = ""; actualizarEstadoVisualInputBusqueda(); cerrarDropdownBusqueda(); filtrar(); }
-    function limpiarFiltrosActivos() { const s = document.getElementById("filtroCategoria"); s.value = ""; s.classList.remove("filter-active"); grupoSeleccionadoId = ""; soloGuardadosActivo = false; document.getElementById("savedHeaderBtn")?.classList.remove("active-filter"); document.getElementById("dockSaved")?.classList.remove("active"); renderizarRecuadrosGeneros(); limpiarBusqueda(); }
-    function alCambiarCategoria() { const s = document.getElementById("filtroCategoria"); s.classList.toggle("filter-active", Boolean(s.value)); grupoSeleccionadoId = ""; renderizarRecuadrosGeneros(); filtrar(); }
-    function filtrarPorGeneroDesdeDetalle(k) { document.getElementById("filtroCategoria").value = k; document.getElementById("filtroCategoria").classList.add("filter-active"); grupoSeleccionadoId = ""; volverAlCatalogo(); }
+    function limpiarFiltrosActivos() { const s = document.getElementById("filtroCategoria"); s.value = ""; s.classList.remove("filter-active"); grupoSeleccionadoId = ""; soloGuardadosActivo = false; soloProximosActivo = false; document.getElementById("savedHeaderBtn")?.classList.remove("active-filter"); document.getElementById("dockSaved")?.classList.remove("active"); renderizarRecuadrosGeneros(); limpiarBusqueda(); }
+    function alCambiarCategoria() { const s = document.getElementById("filtroCategoria"); s.classList.toggle("filter-active", Boolean(s.value)); grupoSeleccionadoId = ""; soloProximosActivo = false; renderizarRecuadrosGeneros(); filtrar(); }
+    function filtrarPorGeneroDesdeDetalle(k) { document.getElementById("filtroCategoria").value = k; document.getElementById("filtroCategoria").classList.add("filter-active"); grupoSeleccionadoId = ""; soloProximosActivo = false; volverAlCatalogo(); }
     document.addEventListener("click", e => { if (!document.getElementById("searchForm").contains(e.target)) cerrarDropdownBusqueda(); });
 
     function filtrar() {
@@ -1392,8 +1243,10 @@
       if (!texto && !catKey && !grupoSeleccionadoId) {
         rowsEl.style.display = "none"; bannerEl.style.display = "none";
         const base = peliculas.slice(0, limiteCatalogoVisible), rest = Math.max(0, peliculas.length - base.length);
-        document.getElementById("catalogVerMasBadge").textContent = `+${rest}`; verMasWrap.style.display = rest > 0 ? "flex" : "none";
-        gridEl.style.display = "grid"; renderizar(base);
+        document.getElementById("catalogVerMasBadge").textContent = `+${rest}`;
+        gridEl.style.display = soloProximosActivo ? "none" : "grid";
+        verMasWrap.style.display = (!soloProximosActivo && rest > 0) ? "flex" : "none";
+        renderizar(base);
         if (typeof window.renderizarProximosEstrenos === "function") window.renderizarProximosEstrenos();
         return;
       }
@@ -1570,21 +1423,16 @@
     function intentarCargarSdkPayPalSilencioso() { if (window.paypal && !paypalBotonesRenderizados) return renderizarBotonesPayPal(); if (paypalSdkCargado) return; paypalSdkCargado = true; const s = document.createElement("script"); s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PAYPAL_CLIENT_ID) + "&currency=USD&intent=capture"; s.async = true; s.onload = () => window.paypal && renderizarBotonesPayPal(); document.head.appendChild(s); }
     function renderizarBotonesPayPal() { paypalBotonesRenderizados = true; window.paypal.Buttons({ createOrder: (d, a) => a.order.create({ intent: "CAPTURE", purchase_units: [{ amount: { currency_code: "USD", value: montoDonacionActual } }] }), onApprove: (d, a) => a.order.capture().then(() => { const el = document.getElementById("donateStatusMsg"); el.className = "donate-status-msg success"; el.textContent = "¡Gracias por apoyar a CineStream!"; }) }).render("#paypal-button-container").then(() => document.getElementById("paypalSdkBox").classList.add("ready")).catch(() => {}); }
     function pagarViaPayPalUniversal(metodo) { const base = location.origin + location.pathname; document.getElementById("p2pBusinessEmail").value = PAYPAL_BUSINESS_EMAIL; document.getElementById("p2pFormAmount").value = montoDonacionActual; document.getElementById("p2pLandingPage").value = metodo === "card" ? "Billing" : "Login"; document.getElementById("p2pReturnUrl").value = base + "?donacion=ok"; document.getElementById("p2pCancelUrl").value = base; document.getElementById("paypalStandardForm").submit(); }
-    function iniciarBusquedaPorVoz() { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return; const r = new SR(); r.lang = "es-ES"; r.onresult = e => { document.getElementById("buscador").value = e.results[0][0].transcript; alEscribirBusqueda(); }; r.start(); }
+    function iniciarBusquedaPorVoz() { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { mostrarToastCalidad("Búsqueda por voz no disponible en este navegador."); return; } const r = new SR(); r.lang = "es-ES"; r.onresult = e => { document.getElementById("buscador").value = e.results[0][0].transcript; alEscribirBusqueda(); }; r.start(); }
     function desplazarPagina(dy) { window.scrollBy({ top: dy, behavior: "smooth" }); }
 
     (function initProximosEstrenos() {
       const MS_DIA = 86400000;
 
-      function claveRecordatorios() {
-        return `cinestream_reminders_${obtenerPerfilActivoId()}_v1`;
-      }
-      function leerRecordatorios() {
-        try { return JSON.parse(localStorage.getItem(claveRecordatorios())) || []; } catch (_) { return []; }
-      }
+      function claveRecordatorios() { return `cinestream_reminders_${obtenerPerfilActivoId()}_v1`; }
+      function leerRecordatorios() { try { return JSON.parse(localStorage.getItem(claveRecordatorios())) || []; } catch (_) { return []; } }
       function toggleRecordatorio(slug) {
-        const lista = leerRecordatorios();
-        const idx = lista.indexOf(slug);
+        const lista = leerRecordatorios(), idx = lista.indexOf(slug);
         if (idx >= 0) lista.splice(idx, 1); else lista.unshift(slug);
         try { localStorage.setItem(claveRecordatorios(), JSON.stringify(lista)); } catch (_) {}
         mostrarToastCalidad(idx >= 0 ? "Recordatorio eliminado" : "Recordatorio activo");
@@ -1595,119 +1443,132 @@
       function parsearFechaEstrenoHoja(anioRaw) {
         const txt = (anioRaw || "").toString().trim();
         if (!txt) return { esEstreno: false, esFechaCompleta: false, diffDias: 0, texto: "", anioNum: 0 };
-
         const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-
         let m = txt.match(/^(?:ESTRENO:)?(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/i);
-        if (!m) {
-          const lat = txt.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-          if (lat) m = [txt, lat[3], lat[2], lat[1]];
-        }
+        if (!m) { const lat = txt.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/); if (lat) m = [txt, lat[3], lat[2], lat[1]]; }
         if (m) {
-          const anioNum = parseInt(m[1], 10);
-          const mesNum = parseInt(m[2], 10);
-          const diaNum = parseInt(m[3], 10);
-          const fecha = new Date(anioNum, mesNum - 1, diaNum);
+          const anioNum = parseInt(m[1], 10), mesNum = parseInt(m[2], 10), diaNum = parseInt(m[3], 10), fecha = new Date(anioNum, mesNum - 1, diaNum);
           if (!Number.isNaN(fecha.getTime()) && fecha.getFullYear() === anioNum && fecha.getMonth() === mesNum - 1 && fecha.getDate() === diaNum) {
             const diffDias = Math.ceil((fecha - hoy) / MS_DIA);
             const etiqueta = fecha.toLocaleDateString("es-EC", { day: "numeric", month: "long" });
-            return {
-              esEstreno: true,
-              esFechaCompleta: true,
-              anioNum,
-              fechaMs: fecha.getTime(),
-              diffDias,
-              texto: diffDias > 0 ? `Estreno ${etiqueta}` : "Disponible hoy"
-            };
+            return { esEstreno: true, esFechaCompleta: true, anioNum, fechaMs: fecha.getTime(), diffDias, texto: diffDias > 0 ? `Estreno ${etiqueta}` : "Disponible hoy" };
           }
         }
-
         m = txt.match(/^ESTRENO_EN:(\d+)$/i);
         if (m) {
           const diffDias = parseInt(m[1], 10);
-          return {
-            esEstreno: true,
-            esFechaCompleta: false,
-            anioNum: hoy.getFullYear(),
-            fechaMs: hoy.getTime() + diffDias * MS_DIA,
-            diffDias,
-            texto: diffDias > 0 ? `Estreno en ${diffDias} ${diffDias === 1 ? "día" : "días"}` : "Disponible hoy"
-          };
+          return { esEstreno: true, esFechaCompleta: false, anioNum: hoy.getFullYear(), fechaMs: hoy.getTime() + diffDias * MS_DIA, diffDias, texto: diffDias > 0 ? `Estreno en ${diffDias} ${diffDias === 1 ? "día" : "días"}` : "Disponible hoy" };
         }
-
         return { esEstreno: false, esFechaCompleta: false, diffDias: 0, texto: "", anioNum: 0 };
       }
       window.parsearFechaEstrenoHoja = parsearFechaEstrenoHoja;
 
+      function svgFallbackEstreno(titulo) {
+        const safe = (titulo || "Estreno").replace(/[<>&"]/g, "");
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#121826"/><text x="50%" y="50%" fill="#9fb0d0" font-family="sans-serif" font-size="22" text-anchor="middle">${safe}</text></svg>`
+        );
+      }
+
       function renderizarProximosEstrenos() {
-        const sec = document.getElementById("upcomingSection");
-        const grid = document.getElementById("upcomingGrid");
-        if (!sec || !grid || estaEnVistaDetalle() || !Array.isArray(peliculas)) {
-          if (sec) sec.style.display = "none";
-          return;
-        }
+        const sec = document.getElementById("upcomingSection"), grid = document.getElementById("upcomingGrid");
+        if (!sec || !grid || estaEnVistaDetalle() || !Array.isArray(peliculas)) { if (sec) sec.style.display = "none"; return; }
 
-        const recordatorios = new Set(leerRecordatorios());
-        const ahora = Date.now();
-        const pendientes = [];
-
+        const recordatorios = new Set(leerRecordatorios()), ahora = Date.now(), pendientes = [];
         peliculas.forEach((p) => {
           const info = parsearFechaEstrenoHoja(p.anio);
           if (!info.esEstreno) return;
-
-          if (info.diffDias > 0) {
-            pendientes.push({ p, info });
-          } else {
+          if (info.diffDias > 0) pendientes.push({ p, info });
+          else {
             const estado = leerEstadoHero();
             if (estado) {
               estado.firstSeen = estado.firstSeen || {};
-              if (!estado.firstSeen[p._slug]) {
-                estado.firstSeen[p._slug] = ahora;
-                if (!estado.heroQueue.includes(p._slug)) {
-                  estado.heroQueue = [p._slug, ...estado.heroQueue].slice(0, 4);
-                }
-                guardarEstadoHero(estado);
-              }
+              if (!estado.firstSeen[p._slug]) { estado.firstSeen[p._slug] = ahora; if (!estado.heroQueue.includes(p._slug)) estado.heroQueue = [p._slug, ...estado.heroQueue].slice(0, 4); guardarEstadoHero(estado); }
             }
             if (info.anioNum) p.anio = String(info.anioNum);
           }
         });
 
         pendientes.sort((a, b) => a.info.diffDias - b.info.diffDias || (a.p._ordenSheet ?? 0) - (b.p._ordenSheet ?? 0));
-        const fifo = pendientes.slice(0, 4);
-        if (!fifo.length) {
-          sec.style.display = "none";
-          return;
-        }
+        const fifo = pendientes.slice(0, soloProximosActivo ? 24 : 8);
+        if (!fifo.length) { sec.style.display = "none"; return; }
 
-        grid.innerHTML = fifo.map(({ p, info }) => {
+        grid.innerHTML = "";
+        fifo.forEach(({ p, info }) => {
           const activo = recordatorios.has(p._slug);
           const trailerUrl = p.trailer || (p.opciones?.[0]?.url || "");
-          return `
-            <article class="upcoming-card">
-              <img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="lazy" referrerpolicy="no-referrer">
-              <div class="upcoming-card-grad">
-                <span class="upcoming-countdown">${escaparHTML(info.texto)}</span>
-                <div class="upcoming-name">${escaparHTML(p.titulo)}</div>
-                <div class="upcoming-actions">
-                  <button type="button" class="upcoming-btn primary" onclick="abrirSoloTrailerEstreno('${escaparHTML(p._slug)}', '${escaparHTML(trailerUrl)}')">Ver tráiler</button>
-                  <button type="button" class="upcoming-btn ${activo ? "active" : ""}" onclick="toggleRecordatorioEstreno('${escaparHTML(p._slug)}')">${activo ? "Recordatorio activo" : "Recordarme"}</button>
-                </div>
-              </div>
-            </article>`;
-        }).join("");
+          const metaInfo = [obtenerAnioVisual(p), (p._generosCanonicos || [])[0]].filter(Boolean).join(" • ");
+
+          const card = document.createElement("article");
+          card.className = "upcoming-card";
+
+          const posterWrap = document.createElement("div");
+          posterWrap.className = "upcoming-poster-wrap";
+          posterWrap.onclick = () => abrirSoloTrailerEstreno(p._slug, trailerUrl);
+
+          const img = document.createElement("img");
+          img.loading = "lazy";
+          img.referrerPolicy = "no-referrer";
+          img.alt = p.titulo || "Próximo estreno";
+          img.src = normalizarUrlPoster(p.poster);
+          img.addEventListener("error", () => { img.src = svgFallbackEstreno(p.titulo); }, { once: true });
+
+          const badge = document.createElement("span");
+          badge.className = "upcoming-countdown";
+          badge.textContent = info.texto;
+          posterWrap.append(img, badge);
+
+          const body = document.createElement("div");
+          body.className = "upcoming-body";
+
+          const title = document.createElement("div");
+          title.className = "upcoming-name";
+          title.textContent = p.titulo;
+
+          const meta = document.createElement("div");
+          meta.className = "upcoming-meta";
+          meta.innerHTML = `<span class="upcoming-rating">${escaparHTML(formatearCalificacion(p))}</span><span>${escaparHTML(metaInfo)}</span>`;
+
+          const actions = document.createElement("div");
+          actions.className = "upcoming-actions";
+
+          const btnTrailer = document.createElement("button");
+          btnTrailer.type = "button";
+          btnTrailer.className = "upcoming-btn primary";
+          btnTrailer.textContent = "Ver tráiler";
+          btnTrailer.onclick = () => abrirSoloTrailerEstreno(p._slug, trailerUrl);
+
+          const btnRem = document.createElement("button");
+          btnRem.type = "button";
+          btnRem.className = `upcoming-btn ${activo ? "active" : ""}`;
+          btnRem.textContent = activo ? "Activo" : "Recordarme";
+          btnRem.onclick = (ev) => { ev.stopPropagation(); toggleRecordatorio(p._slug); };
+
+          actions.append(btnTrailer, btnRem);
+          body.append(title, meta, actions);
+          card.append(posterWrap, body);
+          grid.appendChild(card);
+        });
 
         sec.style.display = "block";
       }
       window.renderizarProximosEstrenos = renderizarProximosEstrenos;
 
+      window.alternarFiltroProximos = function() {
+        soloProximosActivo = !soloProximosActivo;
+        const btn = document.getElementById("btnSoloProximos");
+        if (btn) {
+          btn.textContent = soloProximosActivo ? "Ver catálogo" : "Ver todo";
+          btn.classList.toggle("active-filter", soloProximosActivo);
+        }
+        if (estaEnVistaDetalle()) volverAlCatalogo();
+        else filtrar();
+      };
+
       window.abrirSoloTrailerEstreno = function(slug, trailerUrl) {
         const base = peliculas.find((x) => x._slug === slug);
         if (!base) return;
-        const copia = {
-          ...base,
-          opciones: trailerUrl ? [{ nombre: "Tráiler", url: trailerUrl }] : []
-        };
+        const copia = { ...base, opciones: trailerUrl ? [{ nombre: "Tráiler", url: trailerUrl }] : [] };
         abrirDetalle(copia, true);
       };
 
@@ -1719,7 +1580,10 @@
           !document.getElementById("filtroCategoria").value &&
           !grupoSeleccionadoId;
         if (sinFiltros && !estaEnVistaDetalle()) renderizarProximosEstrenos();
-        else document.getElementById("upcomingSection").style.display = "none";
+        else {
+          soloProximosActivo = false;
+          document.getElementById("upcomingSection").style.display = "none";
+        }
       };
 
       setTimeout(renderizarProximosEstrenos, 120);
@@ -1727,6 +1591,7 @@
   </script>
 </body>
 </html>
+
 
 
 
