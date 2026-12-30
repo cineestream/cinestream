@@ -32,8 +32,8 @@
 
     body {
       background:
-        radial-gradient(circle at 14% -8%, rgba(229, 193, 88, 0.08), transparent 45%),
-        radial-gradient(circle at 88% 6%, rgba(34, 197, 94, 0.08), transparent 42%),
+        radial-gradient(circle at 14% -8%, rgba(229, 193, 88, 0.12), transparent 45%),
+        radial-gradient(circle at 88% 6%, rgba(225, 29, 72, 0.08), transparent 42%),
         var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
@@ -68,16 +68,113 @@
 
     #globalSnowLayer { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; contain: strict; }
     body.in-detail-view #globalSnowLayer, body.player-fs-active #globalSnowLayer { display: none; }
-    .snowflake { position: absolute; top: -14px; border-radius: 999px; background: radial-gradient(circle, #ffffff 35%, rgba(187, 247, 208, 0.5) 100%); animation: snowFall linear infinite; will-change: transform; }
+    .snowflake { position: absolute; top: -14px; border-radius: 999px; background: radial-gradient(circle, #fef08a 25%, rgba(229, 193, 88, 0.45) 100%); animation: snowFall linear infinite; will-change: transform; }
     @keyframes snowFall { 0% { transform: translate3d(0, -16px, 0); opacity: 0; } 12% { opacity: 0.85; } 100% { transform: translate3d(var(--drift, 24px), 105vh, 0); opacity: 0.1; } }
 
-    #doomIntroOverlay { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; pointer-events: none; background: radial-gradient(circle at 50% 46%, rgba(34, 197, 94, 0.18), rgba(8, 11, 18, 0.42) 56%, rgba(8, 11, 18, 0.12) 100%); opacity: 1; transition: opacity 0.65s ease, visibility 0.65s ease; }
-    #doomIntroOverlay.hide { opacity: 0; visibility: hidden; }
-    .doom-3d-scene { position: relative; width: 190px; height: 190px; perspective: 950px; display: grid; place-items: center; }
-    .doom-aura { position: absolute; width: 210px; height: 210px; border-radius: 999px; background: radial-gradient(circle, rgba(34, 197, 94, 0.36) 0%, rgba(229, 193, 88, 0.14) 50%, transparent 74%); filter: blur(18px); }
-    .doom-3d-rotor { position: relative; width: 156px; height: 156px; transform-style: preserve-3d; animation: doomSpin3D 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-    .doom-3d-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 0 18px rgba(34, 197, 94, 0.55)); }
-    @keyframes doomSpin3D { 0% { transform: rotateX(10deg) rotateY(0deg); } 50% { transform: rotateX(-8deg) rotateY(180deg); } 100% { transform: rotateX(10deg) rotateY(360deg); } }
+    /* INTRO ANIMADA FIN DE AÑO 2026 -> FUEGOS -> 2027 */
+    #nyIntroOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(229, 193, 88, 0.22), rgba(8, 11, 18, 0.94) 62%, #05070c 100%);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    #nyIntroOverlay.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #nyFireworksCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .ny-stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      padding: 24px;
+    }
+    .ny-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #fde68a;
+      background: rgba(16, 22, 34, 0.72);
+      border: 1px solid rgba(229, 193, 88, 0.42);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .ny-year-slot {
+      position: relative;
+      height: clamp(5.2rem, 15vw, 9.6rem);
+      min-width: min(520px, 90vw);
+      display: grid;
+      place-items: center;
+    }
+    .ny-year {
+      position: absolute;
+      font-size: clamp(4.6rem, 14vw, 8.8rem);
+      font-weight: 950;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #ffffff 0%, #fde68a 42%, #e5c158 75%, #fb7185 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 28px rgba(229, 193, 88, 0.45));
+      opacity: 0;
+      transform: translateY(26px) scale(0.88);
+    }
+    .ny-year.y2026 {
+      animation: yearOut2026 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .ny-year.y2027 {
+      animation: yearIn2027 1.85s cubic-bezier(0.16, 1, 0.3, 1) 1.05s forwards;
+    }
+    @keyframes yearOut2026 {
+      0% { opacity: 0; transform: translateY(22px) scale(0.92); filter: blur(4px); }
+      25% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      72% { opacity: 1; transform: translateY(0) scale(1.03); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1.18); filter: blur(10px); }
+    }
+    @keyframes yearIn2027 {
+      0% { opacity: 0; transform: translateY(44px) scale(0.76); filter: blur(10px); }
+      35% { opacity: 1; transform: translateY(-4px) scale(1.08); filter: blur(0); }
+      70% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 1; transform: translateY(0) scale(1.02); }
+    }
+    .ny-subtitle {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      letter-spacing: 0.4px;
+    }
+    .ny-skip-btn {
+      margin-top: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(16, 22, 34, 0.78);
+      color: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     #maintenanceScreen { display: none; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; text-align: center; }
     body.maintenance-mode #maintenanceScreen { display: flex; }
@@ -91,7 +188,7 @@
     @keyframes maintSlide { from { transform: translateX(-20%); } to { transform: translateX(150%); } }
     .maint-btn { padding: 10px 20px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06); color: var(--text); font-weight: 700; cursor: pointer; }
 
-    #mainHeader { position: sticky; top: 0; z-index: 50; background: rgba(8, 11, 18, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(74, 222, 128, 0.22); }
+    #mainHeader { position: sticky; top: 0; z-index: 50; background: rgba(8, 11, 18, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(229, 193, 88, 0.25); }
     .header-inner { max-width: 1360px; margin: 0 auto; padding: 12px max(24px, env(safe-area-inset-right)) 12px max(24px, env(safe-area-inset-left)); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
     .header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
     .brand-logo { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; flex-shrink: 0; transition: gap 0.72s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -118,9 +215,7 @@
     .search-box-wrap.has-text .clear-search-btn { display: inline-flex; }
     .voice-btn { position: absolute; right: 10px; z-index: 3; background: none; border: 0; color: var(--muted); cursor: pointer; display: inline-flex; padding: 5px; border-radius: 50%; }
 
-    .santa-wave-badge { position: absolute; top: -8px; left: 8px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; pointer-events: none; user-select: none; z-index: 3; transform: scale(0.78); transform-origin: 70% 80%; animation: santaWave 2.8s ease-in-out infinite; }
-    .santa-wave-badge svg { width: 30px; height: 30px; display: block; }
-    @keyframes santaWave { 0%, 100% { transform: scale(0.78) rotate(0deg); } 15% { transform: scale(0.78) rotate(14deg); } 30% { transform: scale(0.78) rotate(-10deg); } 45% { transform: scale(0.78) rotate(12deg); } 60% { transform: scale(0.78) rotate(0deg); } }
+    .ny-badge-pill { position: absolute; top: -9px; left: 8px; padding: 2px 7px; border-radius: 999px; font-size: 0.62rem; font-weight: 900; letter-spacing: 0.4px; color: #080b12; background: linear-gradient(135deg, #fde68a, #e5c158); pointer-events: none; user-select: none; z-index: 3; box-shadow: 0 4px 12px rgba(229, 193, 88, 0.45); }
 
     .search-dropdown { position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: rgba(16, 22, 34, 0.98); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 20px 44px rgba(2, 6, 23, 0.86); z-index: 60; display: none; overflow: hidden; }
     .search-dropdown.open { display: block; }
@@ -231,101 +326,34 @@
     .card-rating { font-size: 0.75rem; color: #f3d57a; font-weight: 700; }
     .card-linked-badge { align-self: flex-start; margin-top: 2px; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(229, 193, 88, 0.3); }
 
-    /* PRÓXIMOS ESTRENOS (estilo HBO Max / borde cian) */
     .upcoming-section-wrap {
-      max-width: 1360px;
-      margin: 8px auto 26px;
+      max-width: 1360px; margin: 8px auto 26px;
       padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
       display: none;
     }
     .upcoming-panel {
-      border-radius: 24px;
-      padding: 20px;
+      border-radius: 24px; padding: 20px;
       background: linear-gradient(135deg, rgba(10, 22, 42, 0.96) 0%, rgba(16, 22, 34, 0.94) 55%, rgba(8, 36, 56, 0.88) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      box-shadow: 0 20px 48px rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.42); box-shadow: 0 20px 48px rgba(2, 6, 23, 0.65);
     }
-    .upcoming-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
+    .upcoming-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     .upcoming-title { font-size: 1.32rem; font-weight: 900; color: #e0f2fe; }
     .upcoming-sub { font-size: 0.82rem; color: #7dd3fc; font-weight: 600; }
-    .upcoming-grid {
-      display: grid;
-      grid-template-columns: 1.45fr repeat(3, 1fr);
-      gap: 14px;
-    }
-    .upcoming-card {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      background: var(--surface);
-      border: 1px solid rgba(125, 211, 252, 0.25);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      min-height: 290px;
-    }
-    .upcoming-card img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 20%;
-    }
-    .upcoming-card-grad {
-      position: relative;
-      z-index: 1;
-      padding: 16px;
-      background: linear-gradient(180deg, transparent 0%, rgba(8, 11, 18, 0.88) 45%, rgba(8, 11, 18, 0.98) 100%);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .upcoming-countdown {
-      align-self: flex-start;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      color: #bae6fd;
-    }
+    .upcoming-grid { display: grid; grid-template-columns: 1.45fr repeat(3, 1fr); gap: 14px; }
+    .upcoming-card { position: relative; border-radius: 18px; overflow: hidden; background: var(--surface); border: 1px solid rgba(125, 211, 252, 0.25); display: flex; flex-direction: column; justify-content: flex-end; min-height: 290px; }
+    .upcoming-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+    .upcoming-card-grad { position: relative; z-index: 1; padding: 16px; background: linear-gradient(180deg, transparent 0%, rgba(8, 11, 18, 0.88) 45%, rgba(8, 11, 18, 0.98) 100%); display: flex; flex-direction: column; gap: 8px; }
+    .upcoming-countdown { align-self: flex-start; font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); color: #bae6fd; }
     .upcoming-name { font-size: 1rem; font-weight: 800; line-height: 1.2; }
     .upcoming-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .upcoming-btn {
-      padding: 7px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .upcoming-btn.primary {
-      background: var(--accent-soft);
-      border-color: rgba(229, 193, 88, 0.55);
-      color: #f3d57a;
-    }
-    .upcoming-btn.active {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: rgba(52, 211, 153, 0.6);
-      color: #6ee7b7;
-    }
+    .upcoming-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.08); color: var(--text); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .upcoming-btn.primary { background: var(--accent-soft); border-color: rgba(229, 193, 88, 0.55); color: #f3d57a; }
+    .upcoming-btn.active { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7; }
 
     .catalog-ver-mas-wrap { max-width: 1360px; margin: 0 auto 36px; padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left)); display: flex; justify-content: center; }
     .catalog-ver-mas-btn { padding: 12px 24px; border-radius: 999px; background: var(--accent-soft); border: 1px solid rgba(229, 193, 88, 0.42); color: #f3d57a; font-size: 0.9rem; font-weight: 700; cursor: pointer; display: inline-flex; gap: 8px; touch-action: manipulation; }
     .ver-mas-pill { background: rgba(229, 193, 88, 0.24); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; }
 
-    /* DETALLE + REPRODUCTOR */
     #vistaDetalle { display: none; position: relative; min-height: calc(100vh - 68px); overflow: hidden; }
     .hero-backdrop { position: absolute; inset: 0; background-size: cover; background-position: center top; opacity: 0.4; filter: blur(32px) brightness(0.28); mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%); pointer-events: none; z-index: 0; }
     .detalle-container { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 14px 20px 60px; display: flex; flex-direction: column; gap: 16px; }
@@ -510,7 +538,19 @@
 <body>
 
   <div id="globalSnowLayer" aria-hidden="true"></div>
-  <div id="doomIntroOverlay" aria-hidden="true"><div class="doom-3d-scene"><div class="doom-aura"></div><div class="doom-3d-rotor" id="doomRotor3D"></div></div></div>
+
+  <div id="nyIntroOverlay" role="dialog" aria-label="Celebración de Fin de Año 2026 a 2027">
+    <canvas id="nyFireworksCanvas"></canvas>
+    <div class="ny-stage">
+      <div class="ny-kicker">Especial Fin de Año</div>
+      <div class="ny-year-slot">
+        <span class="ny-year y2026" id="nyYear2026">2026</span>
+        <span class="ny-year y2027" id="nyYear2027">2027</span>
+      </div>
+      <div class="ny-subtitle" id="nySubtitle">Despidiendo 2026 • ¡Bienvenido 2027!</div>
+      <button type="button" class="ny-skip-btn" onclick="cerrarIntroFinDeAno()">Entrar a CineStream →</button>
+    </div>
+  </div>
 
   <section id="maintenanceScreen">
     <div class="maint-card liquid-glass">
@@ -531,7 +571,7 @@
               <linearGradient id="playRed" x1="10" y1="10" x2="42" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#9f1239"/></linearGradient>
               <linearGradient id="filmGold" x1="28" y1="14" x2="56" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f3d57a"/><stop offset="100%" stop-color="#d4af37"/></linearGradient>
             </defs>
-            <rect x="2" y="2" width="60" height="60" rx="16" fill="#101622" stroke="rgba(74,222,128,0.35)" stroke-width="2"/>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="#101622" stroke="rgba(229,193,88,0.42)" stroke-width="2"/>
             <path d="M18 14C15.8 14 14 15.8 14 18V46C14 48.2 15.8 50 18 50C18.7 50 19.4 49.8 20 49.4L47 34.4C48.9 33.3 49.6 30.9 48.5 29C48.1 28.4 47.6 27.9 47 27.6L20 14.6C19.4 14.2 18.7 14 18 14Z" fill="url(#playRed)"/>
             <path d="M34 23L51 32L34 41V23Z" fill="url(#filmGold)"/>
           </svg>
@@ -544,9 +584,7 @@
 
       <div class="controls" id="controlesCatalogo">
         <form class="search-box-wrap" id="searchForm" action="javascript:void(0);" onsubmit="ejecutarBusquedaCompleta(event)">
-          <div class="santa-wave-badge" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="28" r="11" fill="#fde68a"/><path d="M13 26C13 15 22 9 32 13L37 19L13 26Z" fill="#dc2626"/><rect x="12" y="23" width="24" height="5" rx="2.5" fill="#f8fafc"/><circle cx="38" cy="19" r="3.5" fill="#f8fafc"/><circle cx="20" cy="28" r="1.6" fill="#0f172a"/><circle cx="28" cy="28" r="1.6" fill="#0f172a"/><path d="M15 33C15 39 33 39 33 33C33 36 29 41 24 41C19 41 15 36 15 33Z" fill="#f8fafc"/><path d="M35 31L43 24" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="23" r="2.6" fill="#fde68a"/></svg>
-          </div>
+          <span class="ny-badge-pill" aria-hidden="true">2027</span>
           <input type="search" id="buscador" enterkeyhint="search" placeholder="Buscar película..." oninput="alEscribirBusqueda()" onfocus="alEnfocarBusqueda()" onkeydown="manejarTeclasBusqueda(event)" autocomplete="off">
           <button type="button" class="clear-search-btn" id="clearSearchBtn" onclick="limpiarBusqueda()">✕</button>
           <button type="button" class="voice-btn" id="voiceBtn" onclick="iniciarBusquedaPorVoz()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></button>
@@ -998,23 +1036,123 @@
 
     function crearNieveGlobal() {
       const layer = document.getElementById("globalSnowLayer"); if (!layer || layer.childElementCount) return;
-      const count = esMovil ? 8 : 22;
+      const count = esMovil ? 8 : 20;
       for (let i = 0; i < count; i++) {
         const s = document.createElement("span"); s.className = "snowflake";
-        const size = 2 + Math.random() * 4; s.style.width = `${size}px`; s.style.height = `${size}px`; s.style.left = `${Math.random() * 100}%`;
+        const size = 2 + Math.random() * 3.5; s.style.width = `${size}px`; s.style.height = `${size}px`; s.style.left = `${Math.random() * 100}%`;
         s.style.setProperty("--drift", `${(Math.random() - 0.5) * 80}px`); s.style.animationDuration = `${6 + Math.random() * 7}s`; s.style.animationDelay = `${-Math.random() * 8}s`;
         layer.appendChild(s);
       }
     }
-    function generarLogoDoomNavidadPNG() {
-      const rotor = document.getElementById("doomRotor3D"); if (!rotor) return;
-      const svgBase = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="glowDoom" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#4ade80" stop-opacity="0.55"/><stop offset="65%" stop-color="#e5c158" stop-opacity="0.18"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient><linearGradient id="metalDoom" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="32%" stop-color="#86efac"/><stop offset="68%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#f3d57a"/></linearGradient></defs><circle cx="256" cy="256" r="230" fill="url(#glowDoom)"/><g fill="none" stroke="url(#metalDoom)" stroke-width="34" stroke-linejoin="round"><path d="M402 256A146 146 0 1 1 256 110"/><path d="M128 416L278 88H318V416H272V312H196L172 416Z" fill="#0f172a" fill-opacity="0.45"/><path d="M238 292L346 292L292 346Z" fill="#4ade80" stroke="none"/></g><circle cx="278" cy="96" r="14" fill="#ef4444"/><circle cx="278" cy="96" r="6" fill="#ffffff"/></svg>`;
-      const canvas = document.createElement("canvas"); canvas.width = 256; canvas.height = 256; const ctx = canvas.getContext("2d");
-      const montarCapas3D = (pngUrl) => { rotor.innerHTML = ""; [-10, 0, 10].forEach((z, idx) => { const img = document.createElement("img"); img.className = "doom-3d-layer"; img.src = pngUrl; img.alt = "Avengers Doomsday 3D"; img.style.transform = `translateZ(${z}px)`; img.style.opacity = idx === 1 ? "1" : "0.35"; rotor.appendChild(img); }); };
-      const svgImg = new Image(); svgImg.onload = () => { ctx.drawImage(svgImg, 0, 0, 256, 256); montarCapas3D(canvas.toDataURL("image/png")); };
-      svgImg.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgBase);
+
+    let nyRafId = null, nyCloseTimer = null, nySubtitleTimer = null;
+    function cerrarIntroFinDeAno() {
+      const overlay = document.getElementById("nyIntroOverlay");
+      if (!overlay || overlay.classList.contains("hide")) return;
+      overlay.classList.add("hide");
+      clearTimeout(nyCloseTimer);
+      clearTimeout(nySubtitleTimer);
+      if (nyRafId) { cancelAnimationFrame(nyRafId); nyRafId = null; }
     }
-    (function initDoomsdayOverlay() { crearNieveGlobal(); generarLogoDoomNavidadPNG(); setTimeout(() => { document.getElementById("doomIntroOverlay")?.classList.add("hide"); }, esMovil ? 950 : 1900); })();
+
+    (function initFinDeAno2026To2027() {
+      crearNieveGlobal();
+      const overlay = document.getElementById("nyIntroOverlay");
+      const canvas = document.getElementById("nyFireworksCanvas");
+      const subEl = document.getElementById("nySubtitle");
+      if (!overlay || !canvas) return;
+
+      const ctx = canvas.getContext("2d");
+      const palette = ["#fde68a", "#e5c158", "#fb7185", "#38bdf8", "#a78bfa", "#34d399"];
+      const sparks = [];
+      let width = 0, height = 0, startTime = performance.now();
+
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = canvas.clientWidth || window.innerWidth;
+        height = canvas.clientHeight || window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener("resize", resize);
+
+      const spawnBurst = (cx, cy, count = 34) => {
+        const baseColor = palette[Math.floor(Math.random() * palette.length)];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const speed = 1.6 + Math.random() * 4.8;
+          sparks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.015 + Math.random() * 0.018,
+            color: i % 5 === 0 ? "#ffffff" : baseColor,
+            size: 1.8 + Math.random() * 2.2
+          });
+        }
+      };
+
+      const burstSchedule = [
+        [1050, 0.32, 0.32],
+        [1250, 0.72, 0.28],
+        [1450, 0.5, 0.24],
+        [1850, 0.24, 0.42],
+        [2150, 0.78, 0.38],
+        [2550, 0.5, 0.32]
+      ];
+      const triggered = new Set();
+
+      nySubtitleTimer = setTimeout(() => {
+        if (subEl) subEl.textContent = "¡Feliz Año Nuevo 2027!";
+      }, 1550);
+
+      const tick = (now) => {
+        if (overlay.classList.contains("hide")) return;
+        const elapsed = now - startTime;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "rgba(8, 11, 18, 0.22)";
+        ctx.fillRect(0, 0, width, height);
+
+        burstSchedule.forEach(([ms, rx, ry], idx) => {
+          if (elapsed >= ms && !triggered.has(idx)) {
+            triggered.add(idx);
+            spawnBurst(width * rx, height * ry, esMovil ? 24 : 40);
+          }
+        });
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.055;
+          s.vx *= 0.985;
+          s.alpha -= s.decay;
+          if (s.alpha <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(0, s.alpha);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        nyRafId = requestAnimationFrame(tick);
+      };
+      nyRafId = requestAnimationFrame(tick);
+
+      nyCloseTimer = setTimeout(() => {
+        cerrarIntroFinDeAno();
+        window.removeEventListener("resize", resize);
+      }, esMovil ? 3300 : 3900);
+    })();
 
     const MODO_MANTENIMIENTO = false, CLAVE_PREVIEW = "cinestream-dev";
     (function aplicarModoMantenimiento() {
@@ -1553,7 +1691,6 @@
   </script>
 </body>
 </html>
-
 
 
 
