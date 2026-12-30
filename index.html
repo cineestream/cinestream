@@ -237,7 +237,7 @@
     .card-rating { font-size: 0.75rem; color: #f3d57a; font-weight: 700; }
     .card-linked-badge { align-self: flex-start; margin-top: 2px; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(229, 193, 88, 0.3); }
 
-    /* PRÓXIMOS ESTRENOS ADAPTADO (tarjetas 2/3 + estética liquid glass) */
+    /* PRÓXIMOS ESTRENOS + CONTEO EN VIVO */
     .upcoming-section-wrap {
       max-width: 1360px; margin: 16px auto 28px;
       padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
@@ -269,6 +269,7 @@
       font-size: 0.7rem; font-weight: 800; padding: 4px 9px; border-radius: 999px;
       background: rgba(8, 11, 18, 0.84); border: 1px solid rgba(229, 193, 88, 0.45); color: #fde68a;
     }
+    .countdown-live { font-variant-numeric: tabular-nums; letter-spacing: 0.3px; }
     .upcoming-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .upcoming-name { font-size: 0.92rem; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
     .upcoming-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted); }
@@ -277,6 +278,18 @@
     .upcoming-btn { flex: 1; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06); color: var(--text); font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .upcoming-btn.primary { background: var(--accent-soft); border-color: rgba(229, 193, 88, 0.55); color: #f3d57a; }
     .upcoming-btn.active { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7; }
+
+    .embargo-box {
+      border-radius: 18px; padding: 20px;
+      background: rgba(16, 22, 34, 0.92);
+      border: 1px solid rgba(229, 193, 88, 0.38);
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;
+    }
+    .embargo-timer {
+      font-size: clamp(1.25rem, 2.6vw, 1.9rem);
+      font-weight: 900; color: #fde68a; font-variant-numeric: tabular-nums;
+    }
+    .option-btn.locked { opacity: 0.65; cursor: not-allowed; border-style: dashed; }
 
     .catalog-ver-mas-wrap { max-width: 1360px; margin: 0 auto 36px; padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left)); display: flex; justify-content: center; }
     .catalog-ver-mas-btn { padding: 12px 24px; border-radius: 999px; background: var(--accent-soft); border: 1px solid rgba(229, 193, 88, 0.42); color: #f3d57a; font-size: 0.9rem; font-weight: 700; cursor: pointer; display: inline-flex; gap: 8px; touch-action: manipulation; }
@@ -546,7 +559,7 @@
       <div class="upcoming-header">
         <div>
           <h2 class="upcoming-title">Próximos estrenos</h2>
-          <p class="upcoming-sub" id="upcomingSubtitle">Tráilers, fechas estimadas y recordatorios</p>
+          <p class="upcoming-sub" id="upcomingSubtitle">Tráilers, conteo regresivo y liberación automática</p>
         </div>
         <button type="button" class="header-chip-btn" id="btnSoloProximos" onclick="alternarFiltroProximos()">Ver todo</button>
       </div>
@@ -735,8 +748,69 @@
 
     function estaEnVistaDetalle() { return document.getElementById("vistaDetalle")?.style.display === "block"; }
 
+    function parsearFechaEstrenoExacta(anioRaw) {
+      const txt = (anioRaw || "").toString().trim();
+      if (!txt) return { esEstreno: false, timestamp: 0, anioNum: 0, esFechaCompleta: false, fecha: null };
+
+      const isoMatch = txt.match(/^(?:ESTRENO:)?(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?(.*)?)?$/i);
+      if (isoMatch) {
+        const anioNum = parseInt(isoMatch[1], 10);
+        const mes = parseInt(isoMatch[2], 10) - 1;
+        const dia = parseInt(isoMatch[3], 10);
+        const hasTime = isoMatch[4] !== undefined;
+        const hh = hasTime ? parseInt(isoMatch[4], 10) : 0;
+        const mm = hasTime ? parseInt(isoMatch[5], 10) : 0;
+        const ss = isoMatch[6] ? parseInt(isoMatch[6], 10) : 0;
+        const tz = (isoMatch[7] || "").trim();
+        const fecha = tz
+          ? new Date(`${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}T${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}${tz}`)
+          : new Date(anioNum, mes, dia, hh, mm, ss);
+        if (!Number.isNaN(fecha.getTime())) {
+          return { esEstreno: true, esFechaCompleta: true, anioNum, timestamp: fecha.getTime(), fecha };
+        }
+      }
+
+      const latMatch = txt.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+      if (latMatch) {
+        const anioNum = parseInt(latMatch[3], 10);
+        const fecha = new Date(anioNum, parseInt(latMatch[2], 10) - 1, parseInt(latMatch[1], 10), 0, 0, 0);
+        if (!Number.isNaN(fecha.getTime())) {
+          return { esEstreno: true, esFechaCompleta: true, anioNum, timestamp: fecha.getTime(), fecha };
+        }
+      }
+
+      const relMatch = txt.match(/^ESTRENO_EN:(\d+)$/i);
+      if (relMatch) {
+        const dias = parseInt(relMatch[1], 10);
+        const ts = Date.now() + dias * 86400000;
+        return { esEstreno: true, esFechaCompleta: false, anioNum: new Date().getFullYear(), timestamp: ts, fecha: new Date(ts) };
+      }
+
+      return { esEstreno: false, timestamp: 0, anioNum: 0, esFechaCompleta: false, fecha: null };
+    }
+
+    function formatearCuentaRegresiva(msRestantes) {
+      const totalSeg = Math.max(0, Math.floor(msRestantes / 1000));
+      const dias = Math.floor(totalSeg / 86400);
+      const horas = Math.floor((totalSeg % 86400) / 3600);
+      const mins = Math.floor((totalSeg % 3600) / 60);
+      const segs = totalSeg % 60;
+      const hh = String(horas).padStart(2, "0");
+      const mm = String(mins).padStart(2, "0");
+      const ss = String(segs).padStart(2, "0");
+      return dias > 0 ? `${dias}d ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
+    }
+
+    function estaBloqueadaPorEstreno(p) {
+      if (!p) return { bloqueada: false, restanteMs: 0, info: null };
+      const info = parsearFechaEstrenoExacta(p.anio);
+      if (!info.esEstreno) return { bloqueada: false, restanteMs: 0, info };
+      const restanteMs = info.timestamp - Date.now();
+      return { bloqueada: restanteMs > 0, restanteMs, info };
+    }
+
     function obtenerAnioVisual(p) {
-      const info = typeof window.parsearFechaEstrenoHoja === "function" ? window.parsearFechaEstrenoHoja(p?.anio) : null;
+      const info = parsearFechaEstrenoExacta(p?.anio);
       if (info?.esFechaCompleta && info.anioNum) return String(info.anioNum);
       const m = String(p?.anio || "").match(/\b(19|20)\d{2}\b/);
       return m ? m[0] : (p?.anio || "");
@@ -755,6 +829,7 @@
     }
 
     function obtenerFuenteMiniAvance(p) {
+      if (estaBloqueadaPorEstreno(p).bloqueada) return "";
       const ops = Array.isArray(p?.opciones) ? p.opciones : [];
       const candidato = ops.find(o => /\.(mp4|webm|m3u8)(\?|$)/i.test(o.url)) || ops.find(o => o.nombre === "Tráiler" && !/youtube|youtu\.be|drive\.google/i.test(o.url));
       return candidato ? candidato.url : "";
@@ -774,43 +849,24 @@
     function montarCapaPortadaAvance(targetEl, url, poster, clipKey) {
       if (!targetEl || !url || targetEl.dataset.coverPreviewInit === "1") return;
       targetEl.dataset.coverPreviewInit = "1";
-
-      const layer = document.createElement("div");
-      layer.className = "cover-clip-layer";
-
-      const canvas = document.createElement("canvas");
-      canvas.width = 320; canvas.height = 180; canvas.style.display = "none";
-
-      const vid = document.createElement("video");
-      vid.muted = true; vid.playsInline = true; vid.preload = "metadata"; vid.crossOrigin = "anonymous";
-
+      const layer = document.createElement("div"); layer.className = "cover-clip-layer";
+      const canvas = document.createElement("canvas"); canvas.width = 320; canvas.height = 180; canvas.style.display = "none";
+      const vid = document.createElement("video"); vid.muted = true; vid.playsInline = true; vid.preload = "metadata"; vid.crossOrigin = "anonymous";
       let startSec = PREVIEW_START_SEC, loopTimer = null, canvasOk = false;
       const ctx = canvas.getContext("2d", { willReadFrequently: false });
-
-      const pintarFrame = () => {
-        if (!ctx || vid.readyState < 2) return;
-        try { ctx.drawImage(vid, 0, 0, canvas.width, canvas.height); canvasOk = true; canvas.style.display = "block"; } catch (_) { canvasOk = false; }
-      };
-
+      const pintarFrame = () => { if (!ctx || vid.readyState < 2) return; try { ctx.drawImage(vid, 0, 0, canvas.width, canvas.height); canvasOk = true; canvas.style.display = "block"; } catch (_) { canvasOk = false; } };
       const iniciarVentana15s = () => {
-        clearTimeout(loopTimer);
-        startSec = calcularInicioSeguro(vid.duration, clipKey);
+        clearTimeout(loopTimer); startSec = calcularInicioSeguro(vid.duration, clipKey);
         const endSec = Math.min(vid.duration || (startSec + PREVIEW_DURATION_SEC), startSec + PREVIEW_DURATION_SEC);
         try { vid.currentTime = startSec; } catch (_) {}
-        const playPromise = vid.play();
-        if (playPromise && typeof playPromise.catch === "function") playPromise.catch(() => { layer.style.opacity = "0"; });
+        const playPromise = vid.play(); if (playPromise && typeof playPromise.catch === "function") playPromise.catch(() => { layer.style.opacity = "0"; });
         const durMs = Math.max(2000, (endSec - startSec) * 1000);
         loopTimer = setTimeout(() => { if (!layer.isConnected) return; pintarFrame(); iniciarVentana15s(); }, durMs);
       };
-
       vid.addEventListener("loadedmetadata", () => { layer.style.opacity = "1"; iniciarVentana15s(); }, { once: true });
       vid.addEventListener("seeked", pintarFrame);
-      vid.addEventListener("timeupdate", () => {
-        const endSec = startSec + PREVIEW_DURATION_SEC;
-        if (vid.currentTime >= endSec - 0.15) { pintarFrame(); try { vid.currentTime = startSec; } catch (_) {} }
-      });
+      vid.addEventListener("timeupdate", () => { const endSec = startSec + PREVIEW_DURATION_SEC; if (vid.currentTime >= endSec - 0.15) { pintarFrame(); try { vid.currentTime = startSec; } catch (_) {} } });
       vid.addEventListener("error", () => { clearTimeout(loopTimer); if (!canvasOk) layer.remove(); }, { once: true });
-
       layer.appendChild(canvas); layer.appendChild(vid); targetEl.appendChild(layer);
       if (poster) layer.dataset.posterFallback = poster;
       vid.src = url;
@@ -842,9 +898,7 @@
         const url = card.dataset.clipUrl || "";
         if (!url) return;
         card.dataset.coverClipQueued = "1";
-        posterWrap.dataset.clipUrl = url;
-        posterWrap.dataset.clipPoster = card.dataset.clipPoster || "";
-        posterWrap.dataset.clipKey = card.dataset.clipKey || url;
+        posterWrap.dataset.clipUrl = url; posterWrap.dataset.clipPoster = card.dataset.clipPoster || ""; posterWrap.dataset.clipKey = card.dataset.clipKey || url;
         if (previewObserver) previewObserver.observe(posterWrap);
         else montarCapaPortadaAvance(posterWrap, posterWrap.dataset.clipUrl, posterWrap.dataset.clipPoster, posterWrap.dataset.clipKey);
       });
@@ -1085,17 +1139,20 @@
     function normalizarUrlEnlaceCatalogo(v) { const l = v == null ? "" : v.toString().trim(); return !l ? "" : l.startsWith("//") ? "https:" + l : /^www\./i.test(l) ? "https://" + l : l; }
     function normalizarUrlPoster(url) { if (!url) return POSTER_FALLBACK; const l = url.toString().trim(); if (posterCache.has(l)) return posterCache.get(l); const m = l.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=[^&]+&)?id=)([a-zA-Z0-9_-]+)/); const res = m && m[1] ? `https://lh3.googleusercontent.com/d/${m[1]}=w500` : (l.startsWith("http") ? l : POSTER_FALLBACK); posterCache.set(l, res); return res; }
     function extraerGenerosLista(texto) { if (!texto) return []; const vistos = new Set(), out = []; texto.split(/[,;/|•·]|\s+y\s+|\s+e\s+/i).map(s => s.trim()).filter(Boolean).forEach(tok => { const norm = tok.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); if (!norm || vistos.has(norm)) return; vistos.add(norm); out.push({ original: GENEROS_CANONICOS[norm] || (tok.charAt(0).toUpperCase() + tok.slice(1)), normalizado: norm }); }); return out; }
+
     function normalizarFilaPelicula(raw) {
       if (!raw || typeof raw !== "object") return null; const mapa = {};
       Object.entries(raw).forEach(([k, v]) => { const kn = limpiarClaveColumna(k); if (kn) mapa[kn] = v == null ? "" : v.toString().trim(); });
       const titulo = mapa.titulo || mapa.nombre || mapa.pelicula || mapa.title || ""; if (!titulo) return null;
-      const trailer = normalizarUrlEnlaceCatalogo(mapa.trailer || ""), opciones = [];
+      const trailer = normalizarUrlEnlaceCatalogo(mapa.videourl || mapa.trailer || ""), opciones = [];
       if (trailer.startsWith("http")) opciones.push({ nombre: "Tráiler", url: trailer });
-      const ignoradas = new Set(["titulo","nombre","pelicula","title","poster","portada","imagen","categoria","genero","categorias","anio","ano","year","duracion","tiempo","sinopsis","descripcion","director","reparto","actores","trailer","id","estado","activo","fecha","vistas","reproducciones"]);
-      let idx = 1;
-      Object.entries(raw).forEach(([k, v]) => { const kn = limpiarClaveColumna(k), val = normalizarUrlEnlaceCatalogo(v); if (!val.startsWith("http") || ignoradas.has(kn) || (trailer && val === trailer)) return; opciones.push({ nombre: idx === 1 ? "Español Latino" : `Opción ${idx}`, url: val }); idx++; });
+      const latinoUrl = normalizarUrlEnlaceCatalogo(mapa.latinourl || "");
+      if (latinoUrl.startsWith("http") && latinoUrl !== trailer) opciones.push({ nombre: "Español Latino", url: latinoUrl });
+      const ignoradas = new Set(["titulo","nombre","pelicula","title","poster","posterurl","portada","imagen","categoria","genero","categorias","anio","ano","year","duracion","tiempo","sinopsis","descripcion","director","reparto","actores","trailer","videourl","latinourl","id","estado","activo","fecha","vistas","reproducciones"]);
+      let idx = 2;
+      Object.entries(raw).forEach(([k, v]) => { const kn = limpiarClaveColumna(k), val = normalizarUrlEnlaceCatalogo(v); if (!val.startsWith("http") || ignoradas.has(kn) || val === trailer || val === latinoUrl) return; opciones.push({ nombre: `Opción ${idx}`, url: val }); idx++; });
       const generosLista = extraerGenerosLista(mapa.categoria || mapa.genero || mapa.categorias || "");
-      return { titulo, poster: mapa.poster || mapa.portada || mapa.imagen || "", categoria: mapa.categoria || mapa.genero || "", anio: mapa.anio || mapa.ano || mapa.year || "", duracion: mapa.duracion || mapa.tiempo || "", sinopsis: mapa.sinopsis || mapa.descripcion || "", director: mapa.director || "", reparto: mapa.reparto || mapa.actores || "", fecha: mapa.fecha || "", trailer, opciones, _slug: obtenerSlug(titulo), _generosLista: generosLista, _generosNorm: generosLista.map(g => g.normalizado), _generosCanonicos: generosLista.map(g => g.original), _normTitulo: normalizarTextoBusqueda(titulo), _normCategoria: normalizarTextoBusqueda(mapa.categoria || "") };
+      return { titulo, poster: mapa.posterurl || mapa.poster || mapa.portada || mapa.imagen || "", categoria: mapa.categoria || mapa.genero || "", anio: mapa.anio || mapa.ano || mapa.year || "", duracion: mapa.duracion || mapa.tiempo || "", sinopsis: mapa.sinopsis || mapa.descripcion || "", director: mapa.director || "", reparto: mapa.actores || mapa.reparto || "", fecha: mapa.fecha || "", trailer, opciones, _slug: obtenerSlug(titulo), _generosLista: generosLista, _generosNorm: generosLista.map(g => g.normalizado), _generosCanonicos: generosLista.map(g => g.original), _normTitulo: normalizarTextoBusqueda(titulo), _normCategoria: normalizarTextoBusqueda(mapa.categoria || "") };
     }
 
     function guardarCacheCatalogo(filas) { try { localStorage.setItem(STORAGE_CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), filas: filas.slice(0, 250) })); } catch (e) {} }
@@ -1136,10 +1193,7 @@
 
     function renderizarTop10Hoy() {
       const sec = document.getElementById("top10Section");
-      if (estaEnVistaDetalle() || !peliculas.length || soloGuardadosActivo || soloProximosActivo || document.getElementById("buscador").value.trim() || document.getElementById("filtroCategoria").value || grupoSeleccionadoId) {
-        sec.style.display = "none";
-        return;
-      }
+      if (estaEnVistaDetalle() || !peliculas.length || soloGuardadosActivo || soloProximosActivo || document.getElementById("buscador").value.trim() || document.getElementById("filtroCategoria").value || grupoSeleccionadoId) { sec.style.display = "none"; return; }
       const top = obtenerTop10AleatorioTemporal(peliculas, 10);
       sec.innerHTML = `
         <div class="top10-kicker">Tendencia hoy</div>
@@ -1171,7 +1225,7 @@
     function seleccionarGrupoGenero(id) { grupoSeleccionadoId = id; soloProximosActivo = false; renderizarRecuadrosGeneros(); filtrar(); }
     function moverCarrusel(trackId, dir) { const tr = document.getElementById(trackId); if (tr) tr.scrollBy({ left: dir * Math.max(300, Math.floor(tr.clientWidth * 0.78)), behavior: "smooth" }); }
     function setDockActive(id) { document.querySelectorAll(".dock-item").forEach(b => b.classList.toggle("active", b.id === id)); }
-    function irDockInicio() { soloGuardadosActivo = false; soloProximosActivo = false; document.getElementById("savedHeaderBtn")?.classList.remove("active-filter"); limpiarFiltrosActivos(); setDockActive("dockHome"); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    function irDockInicio() { soloGuardadosActivo = false; soloProximosActivo = false; document.getElementById("savedHeaderBtn")?.classList.remove("active-filter"); document.getElementById("dockSaved")?.classList.remove("active"); limpiarFiltrosActivos(); setDockActive("dockHome"); window.scrollTo({ top: 0, behavior: "smooth" }); }
     function irDockCatalogo() { setDockActive("dockCatalog"); document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
     function irDockTop10() { setDockActive("dockTop10"); document.getElementById("top10Section")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
     function irDockBusqueda() { setDockActive("dockSearch"); const inp = document.getElementById("buscador"); inp?.focus(); inp?.scrollIntoView({ behavior: "smooth", block: "center" }); }
@@ -1247,9 +1301,10 @@
         gridEl.style.display = soloProximosActivo ? "none" : "grid";
         verMasWrap.style.display = (!soloProximosActivo && rest > 0) ? "flex" : "none";
         renderizar(base);
-        if (typeof window.renderizarProximosEstrenos === "function") window.renderizarProximosEstrenos();
+        renderizarProximosEstrenos();
         return;
       }
+      soloProximosActivo = false;
       upcomingEl.style.display = "none";
       if (grupoSeleccionadoId && !texto && !catKey) {
         const grupo = GRUPOS_CATEGORIAS.find(g => g.id === grupoSeleccionadoId), pelisGrupo = peliculas.filter(p => (p._generosNorm || []).some(gn => grupo.claves.includes(gn)));
@@ -1298,9 +1353,85 @@
       document.getElementById("rowsContainer").style.display = "none"; document.getElementById("searchResultsBanner").style.display = "none"; document.getElementById("upcomingSection").style.display = "none"; document.getElementById("catalogVerMasWrap").style.display = "none"; document.getElementById("catalogo").style.display = "none";
       document.getElementById("vistaDetalle").style.display = "block"; actualizarVistaDetalleContenido(p, false); window.scrollTo({ top: 0, behavior: "instant" });
     }
-    function volverAlCatalogo() { history.pushState({}, "", window.location.pathname); guardarProgresoActual(); detenerReproductores(); document.body.classList.remove("in-detail-view"); actualizarFondoBlurReproductor(""); peliculaActual = null; document.title = "CineStream"; document.getElementById("vistaDetalle").style.display = "none"; document.getElementById("controlesCatalogo").classList.remove("detail-mode"); renderizarHeroSpotlight(); renderizarRecuadrosGeneros(); renderizarTop10Hoy(); filtrar(); }
+    function volverAlCatalogo() { history.pushState({}, "", window.location.pathname); guardarProgresoActual(); detenerReproductores(); document.getElementById("embargoCountdownBox")?.remove(); document.body.classList.remove("in-detail-view"); actualizarFondoBlurReproductor(""); peliculaActual = null; document.title = "CineStream"; document.getElementById("vistaDetalle").style.display = "none"; document.getElementById("controlesCatalogo").classList.remove("detail-mode"); renderizarHeroSpotlight(); renderizarRecuadrosGeneros(); renderizarTop10Hoy(); filtrar(); }
     function compartirPelicula() { if (navigator.share) navigator.share({ title: peliculaActual?.titulo || "CineStream", url: location.href }).catch(() => {}); else if (navigator.clipboard) { navigator.clipboard.writeText(location.href); mostrarToastCalidad("Enlace copiado"); } }
+
+    function sincronizarEmbargoDetalle() {
+      if (!estaEnVistaDetalle() || !peliculaActual) return;
+      const estado = estaBloqueadaPorEstreno(peliculaActual);
+      const shell = document.getElementById("videoShell");
+      const lista = document.getElementById("listaOpciones");
+      let aviso = document.getElementById("embargoCountdownBox");
+
+      if (!estado.bloqueada) {
+        if (aviso) aviso.remove();
+        if (shell) shell.style.display = "flex";
+        if (lista && lista.dataset.lockedState === "1") {
+          lista.dataset.lockedState = "0";
+          renderizarBotonesOpciones(peliculaActual, false);
+        }
+        return;
+      }
+
+      if (lista) {
+        lista.dataset.lockedState = "1";
+        const ops = Array.isArray(peliculaActual.opciones) ? peliculaActual.opciones : [];
+        const trailer = ops.find(o => /tr[aá]iler/i.test(o.nombre)) || (peliculaActual.trailer ? { nombre: "Tráiler", url: peliculaActual.trailer } : null);
+        lista.innerHTML = "";
+        if (trailer) {
+          const bTrailer = document.createElement("button");
+          bTrailer.type = "button";
+          bTrailer.className = "option-btn active";
+          bTrailer.textContent = "Tráiler (disponible)";
+          bTrailer.onclick = () => cargarVideoEnReproductor(trailer.url, "Tráiler");
+          lista.appendChild(bTrailer);
+        }
+        const bLock = document.createElement("button");
+        bLock.type = "button";
+        bLock.className = "option-btn locked";
+        bLock.disabled = true;
+        bLock.textContent = `🔒 Español Latino · ${formatearCuentaRegresiva(estado.restanteMs)}`;
+        lista.appendChild(bLock);
+      }
+
+      if (shell && !aviso) {
+        aviso = document.createElement("div");
+        aviso.id = "embargoCountdownBox";
+        aviso.className = "embargo-box";
+        shell.parentNode.insertBefore(aviso, shell);
+      }
+      if (aviso) {
+        const fechaLegible = estado.info?.fecha ? estado.info.fecha.toLocaleString("es-EC", { dateStyle: "full", timeStyle: "short" }) : "";
+        aviso.innerHTML = `
+          <div class="options-title">Estreno programado</div>
+          <div class="embargo-timer">${formatearCuentaRegresiva(estado.restanteMs)}</div>
+          <div style="color:var(--muted);font-size:0.88rem;">La película se habilitará automáticamente el <strong>${escaparHTML(fechaLegible)}</strong>.</div>
+        `;
+      }
+      const tieneTrailer = Boolean(peliculaActual.trailer || (peliculaActual.opciones || []).some(o => /tr[aá]iler/i.test(o.nombre)));
+      if (shell) shell.style.display = tieneTrailer ? "flex" : "none";
+    }
+
     function renderizarBotonesOpciones(p, mantener = false) {
+      const estado = estaBloqueadaPorEstreno(p);
+      const lista = document.getElementById("listaOpciones");
+      const shell = document.getElementById("videoShell");
+
+      if (estado.bloqueada) {
+        const soloTrailer = (p.opciones || []).filter(o => /tr[aá]iler/i.test(o.nombre));
+        const peliTrailer = { ...p, opciones: soloTrailer };
+        renderizarBotonesOpcionesInterna(peliTrailer, false);
+        sincronizarEmbargoDetalle();
+        return;
+      }
+
+      document.getElementById("embargoCountdownBox")?.remove();
+      if (lista) lista.dataset.lockedState = "0";
+      if (shell) shell.style.display = "flex";
+      renderizarBotonesOpcionesInterna(p, mantener);
+    }
+
+    function renderizarBotonesOpcionesInterna(p, mantener = false) {
       const lista = document.getElementById("listaOpciones"); lista.innerHTML = "";
       if (!p.opciones || !p.opciones.length) { lista.innerHTML = "<div style='color:var(--muted);'>Fuente pendiente de agregar en el Sheet.</div>"; return; }
       let idx = mantener && opcionActivaNombre ? p.opciones.findIndex(f => f.nombre === opcionActivaNombre) : 0; if (idx < 0) idx = 0;
@@ -1426,171 +1557,124 @@
     function iniciarBusquedaPorVoz() { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { mostrarToastCalidad("Búsqueda por voz no disponible en este navegador."); return; } const r = new SR(); r.lang = "es-ES"; r.onresult = e => { document.getElementById("buscador").value = e.results[0][0].transcript; alEscribirBusqueda(); }; r.start(); }
     function desplazarPagina(dy) { window.scrollBy({ top: dy, behavior: "smooth" }); }
 
-    (function initProximosEstrenos() {
-      const MS_DIA = 86400000;
+    function claveRecordatorios() { return `cinestream_reminders_${obtenerPerfilActivoId()}_v1`; }
+    function leerRecordatorios() { try { return JSON.parse(localStorage.getItem(claveRecordatorios())) || []; } catch (_) { return []; } }
+    function toggleRecordatorioEstreno(slug) {
+      const lista = leerRecordatorios(), idx = lista.indexOf(slug);
+      if (idx >= 0) lista.splice(idx, 1); else lista.unshift(slug);
+      try { localStorage.setItem(claveRecordatorios(), JSON.stringify(lista)); } catch (_) {}
+      mostrarToastCalidad(idx >= 0 ? "Recordatorio eliminado" : "Recordatorio activo");
+      renderizarProximosEstrenos();
+    }
 
-      function claveRecordatorios() { return `cinestream_reminders_${obtenerPerfilActivoId()}_v1`; }
-      function leerRecordatorios() { try { return JSON.parse(localStorage.getItem(claveRecordatorios())) || []; } catch (_) { return []; } }
-      function toggleRecordatorio(slug) {
-        const lista = leerRecordatorios(), idx = lista.indexOf(slug);
-        if (idx >= 0) lista.splice(idx, 1); else lista.unshift(slug);
-        try { localStorage.setItem(claveRecordatorios(), JSON.stringify(lista)); } catch (_) {}
-        mostrarToastCalidad(idx >= 0 ? "Recordatorio eliminado" : "Recordatorio activo");
-        renderizarProximosEstrenos();
-      }
-      window.toggleRecordatorioEstreno = toggleRecordatorio;
+    function svgFallbackEstreno(titulo) {
+      const safe = (titulo || "Estreno").replace(/[<>&"]/g, "");
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#121826"/><text x="50%" y="50%" fill="#9fb0d0" font-family="sans-serif" font-size="22" text-anchor="middle">${safe}</text></svg>`);
+    }
 
-      function parsearFechaEstrenoHoja(anioRaw) {
-        const txt = (anioRaw || "").toString().trim();
-        if (!txt) return { esEstreno: false, esFechaCompleta: false, diffDias: 0, texto: "", anioNum: 0 };
-        const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-        let m = txt.match(/^(?:ESTRENO:)?(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/i);
-        if (!m) { const lat = txt.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/); if (lat) m = [txt, lat[3], lat[2], lat[1]]; }
-        if (m) {
-          const anioNum = parseInt(m[1], 10), mesNum = parseInt(m[2], 10), diaNum = parseInt(m[3], 10), fecha = new Date(anioNum, mesNum - 1, diaNum);
-          if (!Number.isNaN(fecha.getTime()) && fecha.getFullYear() === anioNum && fecha.getMonth() === mesNum - 1 && fecha.getDate() === diaNum) {
-            const diffDias = Math.ceil((fecha - hoy) / MS_DIA);
-            const etiqueta = fecha.toLocaleDateString("es-EC", { day: "numeric", month: "long" });
-            return { esEstreno: true, esFechaCompleta: true, anioNum, fechaMs: fecha.getTime(), diffDias, texto: diffDias > 0 ? `Estreno ${etiqueta}` : "Disponible hoy" };
-          }
-        }
-        m = txt.match(/^ESTRENO_EN:(\d+)$/i);
-        if (m) {
-          const diffDias = parseInt(m[1], 10);
-          return { esEstreno: true, esFechaCompleta: false, anioNum: hoy.getFullYear(), fechaMs: hoy.getTime() + diffDias * MS_DIA, diffDias, texto: diffDias > 0 ? `Estreno en ${diffDias} ${diffDias === 1 ? "día" : "días"}` : "Disponible hoy" };
-        }
-        return { esEstreno: false, esFechaCompleta: false, diffDias: 0, texto: "", anioNum: 0 };
-      }
-      window.parsearFechaEstrenoHoja = parsearFechaEstrenoHoja;
+    function renderizarProximosEstrenos() {
+      const sec = document.getElementById("upcomingSection"), grid = document.getElementById("upcomingGrid");
+      if (!sec || !grid || estaEnVistaDetalle() || !Array.isArray(peliculas)) { if (sec) sec.style.display = "none"; return; }
 
-      function svgFallbackEstreno(titulo) {
-        const safe = (titulo || "Estreno").replace(/[<>&"]/g, "");
-        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#121826"/><text x="50%" y="50%" fill="#9fb0d0" font-family="sans-serif" font-size="22" text-anchor="middle">${safe}</text></svg>`
-        );
-      }
-
-      function renderizarProximosEstrenos() {
-        const sec = document.getElementById("upcomingSection"), grid = document.getElementById("upcomingGrid");
-        if (!sec || !grid || estaEnVistaDetalle() || !Array.isArray(peliculas)) { if (sec) sec.style.display = "none"; return; }
-
-        const recordatorios = new Set(leerRecordatorios()), ahora = Date.now(), pendientes = [];
-        peliculas.forEach((p) => {
-          const info = parsearFechaEstrenoHoja(p.anio);
-          if (!info.esEstreno) return;
-          if (info.diffDias > 0) pendientes.push({ p, info });
-          else {
-            const estado = leerEstadoHero();
-            if (estado) {
-              estado.firstSeen = estado.firstSeen || {};
-              if (!estado.firstSeen[p._slug]) { estado.firstSeen[p._slug] = ahora; if (!estado.heroQueue.includes(p._slug)) estado.heroQueue = [p._slug, ...estado.heroQueue].slice(0, 4); guardarEstadoHero(estado); }
-            }
-            if (info.anioNum) p.anio = String(info.anioNum);
-          }
-        });
-
-        pendientes.sort((a, b) => a.info.diffDias - b.info.diffDias || (a.p._ordenSheet ?? 0) - (b.p._ordenSheet ?? 0));
-        const fifo = pendientes.slice(0, soloProximosActivo ? 24 : 8);
-        if (!fifo.length) { sec.style.display = "none"; return; }
-
-        grid.innerHTML = "";
-        fifo.forEach(({ p, info }) => {
-          const activo = recordatorios.has(p._slug);
-          const trailerUrl = p.trailer || (p.opciones?.[0]?.url || "");
-          const metaInfo = [obtenerAnioVisual(p), (p._generosCanonicos || [])[0]].filter(Boolean).join(" • ");
-
-          const card = document.createElement("article");
-          card.className = "upcoming-card";
-
-          const posterWrap = document.createElement("div");
-          posterWrap.className = "upcoming-poster-wrap";
-          posterWrap.onclick = () => abrirSoloTrailerEstreno(p._slug, trailerUrl);
-
-          const img = document.createElement("img");
-          img.loading = "lazy";
-          img.referrerPolicy = "no-referrer";
-          img.alt = p.titulo || "Próximo estreno";
-          img.src = normalizarUrlPoster(p.poster);
-          img.addEventListener("error", () => { img.src = svgFallbackEstreno(p.titulo); }, { once: true });
-
-          const badge = document.createElement("span");
-          badge.className = "upcoming-countdown";
-          badge.textContent = info.texto;
-          posterWrap.append(img, badge);
-
-          const body = document.createElement("div");
-          body.className = "upcoming-body";
-
-          const title = document.createElement("div");
-          title.className = "upcoming-name";
-          title.textContent = p.titulo;
-
-          const meta = document.createElement("div");
-          meta.className = "upcoming-meta";
-          meta.innerHTML = `<span class="upcoming-rating">${escaparHTML(formatearCalificacion(p))}</span><span>${escaparHTML(metaInfo)}</span>`;
-
-          const actions = document.createElement("div");
-          actions.className = "upcoming-actions";
-
-          const btnTrailer = document.createElement("button");
-          btnTrailer.type = "button";
-          btnTrailer.className = "upcoming-btn primary";
-          btnTrailer.textContent = "Ver tráiler";
-          btnTrailer.onclick = () => abrirSoloTrailerEstreno(p._slug, trailerUrl);
-
-          const btnRem = document.createElement("button");
-          btnRem.type = "button";
-          btnRem.className = `upcoming-btn ${activo ? "active" : ""}`;
-          btnRem.textContent = activo ? "Activo" : "Recordarme";
-          btnRem.onclick = (ev) => { ev.stopPropagation(); toggleRecordatorio(p._slug); };
-
-          actions.append(btnTrailer, btnRem);
-          body.append(title, meta, actions);
-          card.append(posterWrap, body);
-          grid.appendChild(card);
-        });
-
-        sec.style.display = "block";
-      }
-      window.renderizarProximosEstrenos = renderizarProximosEstrenos;
-
-      window.alternarFiltroProximos = function() {
-        soloProximosActivo = !soloProximosActivo;
-        const btn = document.getElementById("btnSoloProximos");
-        if (btn) {
-          btn.textContent = soloProximosActivo ? "Ver catálogo" : "Ver todo";
-          btn.classList.toggle("active-filter", soloProximosActivo);
-        }
-        if (estaEnVistaDetalle()) volverAlCatalogo();
-        else filtrar();
-      };
-
-      window.abrirSoloTrailerEstreno = function(slug, trailerUrl) {
-        const base = peliculas.find((x) => x._slug === slug);
-        if (!base) return;
-        const copia = { ...base, opciones: trailerUrl ? [{ nombre: "Tráiler", url: trailerUrl }] : [] };
-        abrirDetalle(copia, true);
-      };
-
-      const _filtrarOriginal = window.filtrar;
-      window.filtrar = function() {
-        _filtrarOriginal.apply(this, arguments);
-        const sinFiltros = !soloGuardadosActivo &&
-          !document.getElementById("buscador").value.trim() &&
-          !document.getElementById("filtroCategoria").value &&
-          !grupoSeleccionadoId;
-        if (sinFiltros && !estaEnVistaDetalle()) renderizarProximosEstrenos();
+      const recordatorios = new Set(leerRecordatorios()), ahora = Date.now(), pendientes = [];
+      peliculas.forEach((p) => {
+        const info = parsearFechaEstrenoExacta(p.anio);
+        if (!info.esEstreno) return;
+        const diffMs = info.timestamp - ahora;
+        if (diffMs > 0) pendientes.push({ p, info, diffMs });
         else {
-          soloProximosActivo = false;
-          document.getElementById("upcomingSection").style.display = "none";
+          const estado = leerEstadoHero();
+          if (estado) {
+            estado.firstSeen = estado.firstSeen || {};
+            if (!estado.firstSeen[p._slug]) { estado.firstSeen[p._slug] = ahora; if (!estado.heroQueue.includes(p._slug)) estado.heroQueue = [p._slug, ...estado.heroQueue].slice(0, 4); guardarEstadoHero(estado); }
+          }
+          if (info.anioNum) p.anio = String(info.anioNum);
         }
-      };
+      });
 
-      setTimeout(renderizarProximosEstrenos, 120);
-    })();
+      pendientes.sort((a, b) => a.diffMs - b.diffMs || (a.p._ordenSheet ?? 0) - (b.p._ordenSheet ?? 0));
+      const fifo = pendientes.slice(0, soloProximosActivo ? 24 : 8);
+      if (!fifo.length) { sec.style.display = "none"; return; }
+
+      grid.innerHTML = "";
+      fifo.forEach(({ p, info, diffMs }) => {
+        const activo = recordatorios.has(p._slug);
+        const trailerUrl = p.trailer || "";
+        const metaInfo = [obtenerAnioVisual(p), (p._generosCanonicos || [])[0]].filter(Boolean).join(" • ");
+
+        const card = document.createElement("article");
+        card.className = "upcoming-card";
+        card.dataset.releaseTs = String(info.timestamp);
+        card.dataset.slug = p._slug;
+
+        const posterWrap = document.createElement("div");
+        posterWrap.className = "upcoming-poster-wrap";
+        posterWrap.onclick = () => abrirSoloTrailerEstreno(p._slug, trailerUrl);
+
+        const img = document.createElement("img");
+        img.loading = "lazy"; img.referrerPolicy = "no-referrer"; img.alt = p.titulo || "Próximo estreno"; img.src = normalizarUrlPoster(p.poster);
+        img.addEventListener("error", () => { img.src = svgFallbackEstreno(p.titulo); }, { once: true });
+
+        const badge = document.createElement("span");
+        badge.className = "upcoming-countdown countdown-live";
+        badge.textContent = formatearCuentaRegresiva(diffMs);
+        posterWrap.append(img, badge);
+
+        const body = document.createElement("div"); body.className = "upcoming-body";
+        const title = document.createElement("div"); title.className = "upcoming-name"; title.textContent = p.titulo;
+        const meta = document.createElement("div"); meta.className = "upcoming-meta"; meta.innerHTML = `<span class="upcoming-rating">${escaparHTML(formatearCalificacion(p))}</span><span>${escaparHTML(metaInfo)}</span>`;
+
+        const actions = document.createElement("div"); actions.className = "upcoming-actions";
+        const btnTrailer = document.createElement("button"); btnTrailer.type = "button"; btnTrailer.className = "upcoming-btn primary"; btnTrailer.textContent = "Ver tráiler";
+        btnTrailer.onclick = () => abrirSoloTrailerEstreno(p._slug, trailerUrl);
+
+        const btnRem = document.createElement("button"); btnRem.type = "button"; btnRem.className = `upcoming-btn ${activo ? "active" : ""}`; btnRem.textContent = activo ? "Activo" : "Recordarme";
+        btnRem.onclick = (ev) => { ev.stopPropagation(); toggleRecordatorioEstreno(p._slug); };
+
+        actions.append(btnTrailer, btnRem);
+        body.append(title, meta, actions);
+        card.append(posterWrap, body);
+        grid.appendChild(card);
+      });
+
+      sec.style.display = "block";
+    }
+
+    function alternarFiltroProximos() {
+      soloProximosActivo = !soloProximosActivo;
+      const btn = document.getElementById("btnSoloProximos");
+      if (btn) { btn.textContent = soloProximosActivo ? "Ver catálogo" : "Ver todo"; btn.classList.toggle("active-filter", soloProximosActivo); }
+      if (estaEnVistaDetalle()) volverAlCatalogo(); else filtrar();
+    }
+
+    function abrirSoloTrailerEstreno(slug, trailerUrl) {
+      const base = peliculas.find((x) => x._slug === slug);
+      if (!base) return;
+      const copia = { ...base, opciones: trailerUrl ? [{ nombre: "Tráiler", url: trailerUrl }] : [] };
+      abrirDetalle(copia, true);
+    }
+
+    setInterval(() => {
+      const ahora = Date.now();
+      let huboLiberacion = false;
+      document.querySelectorAll("#upcomingGrid .upcoming-card").forEach((card) => {
+        const ts = Number(card.dataset.releaseTs || 0);
+        const badge = card.querySelector(".upcoming-countdown");
+        if (!ts || !badge) return;
+        const diff = ts - ahora;
+        if (diff <= 0) huboLiberacion = true;
+        else badge.textContent = formatearCuentaRegresiva(diff);
+      });
+      if (huboLiberacion) {
+        renderizarProximosEstrenos();
+        sincronizarCatalogoEnSegundoPlano(true);
+      }
+      sincronizarEmbargoDetalle();
+    }, 1000);
   </script>
 </body>
 </html>
+
 
 
 
