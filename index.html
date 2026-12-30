@@ -231,17 +231,60 @@
     .upcoming-btn.primary { background: var(--accent-soft); border-color: rgba(229, 193, 88, 0.55); color: #f3d57a; }
     .upcoming-btn.active { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7; }
 
+    /* Embargo / Próximo estreno: rejilla limpia y contador visible */
     .embargo-box {
-      border-radius: 18px; padding: 20px;
+      border-radius: 20px; padding: 20px;
       background: rgba(16, 22, 34, 0.92);
-      border: 1px solid rgba(229, 193, 88, 0.38);
-      display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;
+      border: 1px solid rgba(229, 193, 88, 0.36);
+      display: flex; flex-direction: column; gap: 12px; margin-bottom: 4px;
     }
-    .embargo-timer {
-      font-size: clamp(1.25rem, 2.6vw, 1.9rem);
-      font-weight: 900; color: #fde68a; font-variant-numeric: tabular-nums;
+    .countdown-boxes {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    }
+    .countdown-unit {
+      background: rgba(8, 11, 18, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px; padding: 12px 8px; text-align: center;
+    }
+    .countdown-num {
+      display: block; font-size: clamp(1.35rem, 2.8vw, 2.1rem);
+      font-weight: 900; line-height: 1.05; color: #fde68a; font-variant-numeric: tabular-nums;
+    }
+    .countdown-label {
+      display: block; margin-top: 4px; font-size: 0.68rem;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700;
+    }
+    .embargo-meta-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      font-size: 0.86rem; color: #cbd5e1;
+    }
+    .embargo-release-chip {
+      font-size: 0.76rem; font-weight: 700; color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px; border-radius: 999px;
     }
     .option-btn.locked { opacity: 0.65; cursor: not-allowed; border-style: dashed; }
+
+    /* En modo tráiler de próximo estreno, el reproductor ocupa el ancho completo limpio */
+    .player-section.trailer-only-mode { grid-template-columns: 1fr; }
+    .player-section.trailer-only-mode .options-panel { display: none; }
+    .player-section.trailer-only-mode .cinema-stage iframe { pointer-events: auto; }
+    .trailer-toolbar {
+      display: none; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 10px 14px; background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12); font-size: 0.82rem; color: var(--muted);
+    }
+    .trailer-toolbar.open { display: flex; }
+    .trailer-pill-row { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .trailer-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      color: #fde68a; background: rgba(229, 193, 88, 0.12); border: 1px solid rgba(229, 193, 88, 0.35);
+    }
+    .trailer-ext-btn {
+      color: #f3f6fb; text-decoration: none; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border);
+    }
 
     .top10-section-wrap { max-width: 1360px; margin: 20px auto 0; padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left)); display: none; }
     .top10-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #cbd5e1; margin-bottom: 6px; }
@@ -452,6 +495,7 @@
       .hero-spotlight-wrap, .top10-section-wrap, .rows-container, .search-banner-wrap, .upcoming-section-wrap, .catalog-ver-mas-wrap, .skeleton-grid { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
       .top10-arrow { display: none !important; }
       .upcoming-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .countdown-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .genre-pills-wrap { margin-top: 14px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); gap: 8px; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
       .genre-pills-wrap::-webkit-scrollbar { display: none; }
       .genre-pill-box { padding: 10px 16px; font-size: 0.84rem; border-radius: 14px; scroll-snap-align: start; }
@@ -598,6 +642,13 @@
       </div>
       <div class="player-section" id="zonaReproductor">
         <div class="video-shell" id="videoShell">
+          <div class="trailer-toolbar" id="trailerToolbar">
+            <div class="trailer-pill-row">
+              <span class="trailer-pill">Tráiler oficial</span>
+              <span id="trailerReleaseLabel"></span>
+            </div>
+            <a class="trailer-ext-btn" id="trailerToolbarLink" href="#" target="_blank" rel="noopener noreferrer">Abrir en YouTube ↗</a>
+          </div>
           <div class="cinema-stage" id="cinemaStage" onclick="mostrarHudTemporal()" oncontextmenu="return false;">
             <img id="stageBlurBg" class="stage-blur-bg" alt="" referrerpolicy="no-referrer" decoding="async" aria-hidden="true">
             <div class="stage-blur-scrim" aria-hidden="true"></div>
@@ -748,8 +799,17 @@
     function estaEnVistaDetalle() { return document.getElementById("vistaDetalle")?.style.display === "block"; }
 
     function parsearFechaEstrenoExacta(anioRaw) {
-      const txt = (anioRaw || "").toString().trim();
-      if (!txt) return { esEstreno: false, timestamp: 0, anioNum: 0, esFechaCompleta: false, fecha: null };
+      const raw = (anioRaw || "").toString().trim();
+      const empty = { esEstreno: false, timestamp: 0, anioNum: 0, anioOriginal: "", esFechaCompleta: false, fecha: null };
+      if (!raw) return empty;
+
+      let anioOriginal = "";
+      let txt = raw;
+      const splitMatch = raw.match(/^((?:19|20)\d{2})\s*(?:\||;|::)\s*(.+)$/);
+      if (splitMatch) {
+        anioOriginal = splitMatch[1];
+        txt = splitMatch[2].trim();
+      }
 
       const isoMatch = txt.match(/^(?:ESTRENO:)?(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?(.*)?)?$/i);
       if (isoMatch) {
@@ -765,7 +825,7 @@
           ? new Date(`${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}T${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}${tz}`)
           : new Date(anioNum, mes, dia, hh, mm, ss);
         if (!Number.isNaN(fecha.getTime())) {
-          return { esEstreno: true, esFechaCompleta: true, anioNum, timestamp: fecha.getTime(), fecha };
+          return { esEstreno: true, esFechaCompleta: true, anioNum, anioOriginal, timestamp: fecha.getTime(), fecha };
         }
       }
 
@@ -774,7 +834,7 @@
         const anioNum = parseInt(latMatch[3], 10);
         const fecha = new Date(anioNum, parseInt(latMatch[2], 10) - 1, parseInt(latMatch[1], 10), 0, 0, 0);
         if (!Number.isNaN(fecha.getTime())) {
-          return { esEstreno: true, esFechaCompleta: true, anioNum, timestamp: fecha.getTime(), fecha };
+          return { esEstreno: true, esFechaCompleta: true, anioNum, anioOriginal, timestamp: fecha.getTime(), fecha };
         }
       }
 
@@ -782,10 +842,16 @@
       if (relMatch) {
         const dias = parseInt(relMatch[1], 10);
         const ts = Date.now() + dias * 86400000;
-        return { esEstreno: true, esFechaCompleta: false, anioNum: new Date().getFullYear(), timestamp: ts, fecha: new Date(ts) };
+        return { esEstreno: true, esFechaCompleta: false, anioNum: new Date().getFullYear(), anioOriginal, timestamp: ts, fecha: new Date(ts) };
       }
 
-      return { esEstreno: false, timestamp: 0, anioNum: 0, esFechaCompleta: false, fecha: null };
+      return empty;
+    }
+
+    function obtenerAnioLiberado(info, fallback = "") {
+      if (info?.anioOriginal) return info.anioOriginal;
+      if (info?.anioNum) return String(info.anioNum);
+      return fallback;
     }
 
     function formatearCuentaRegresiva(msRestantes) {
@@ -798,6 +864,17 @@
       const mm = String(mins).padStart(2, "0");
       const ss = String(segs).padStart(2, "0");
       return dias > 0 ? `${dias}d ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
+    }
+
+    function descomponerCuentaRegresiva(msRestantes) {
+      const totalSeg = Math.max(0, Math.floor(msRestantes / 1000));
+      const pad = (n) => String(n).padStart(2, "0");
+      return {
+        dias: pad(Math.floor(totalSeg / 86400)),
+        horas: pad(Math.floor((totalSeg % 86400) / 3600)),
+        mins: pad(Math.floor((totalSeg % 3600) / 60)),
+        segs: pad(totalSeg % 60)
+      };
     }
 
     function estaBloqueadaPorEstreno(p) {
@@ -814,6 +891,7 @@
 
     function obtenerAnioVisual(p) {
       const info = parsearFechaEstrenoExacta(p?.anio);
+      if (info?.anioOriginal) return info.anioOriginal;
       if (info?.esFechaCompleta && info.anioNum) return String(info.anioNum);
       const m = String(p?.anio || "").match(/\b(19|20)\d{2}\b/);
       return m ? m[0] : (p?.anio || "");
@@ -1537,7 +1615,7 @@
       document.getElementById("rowsContainer").style.display = "none"; document.getElementById("searchResultsBanner").style.display = "none"; document.getElementById("upcomingSection").style.display = "none"; document.getElementById("catalogVerMasWrap").style.display = "none"; document.getElementById("catalogo").style.display = "none";
       document.getElementById("vistaDetalle").style.display = "block"; actualizarVistaDetalleContenido(p, false); window.scrollTo({ top: 0, behavior: "instant" });
     }
-    function volverAlCatalogo() { history.pushState({}, "", window.location.pathname); guardarProgresoActual(); detenerReproductores(); document.getElementById("embargoCountdownBox")?.remove(); document.body.classList.remove("in-detail-view"); actualizarFondoBlurReproductor(""); peliculaActual = null; document.title = "CineStream"; document.getElementById("vistaDetalle").style.display = "none"; document.getElementById("controlesCatalogo").classList.remove("detail-mode"); renderizarHeroSpotlight(); renderizarRecuadrosGeneros(); renderizarTop10Hoy(); filtrar(); }
+    function volverAlCatalogo() { history.pushState({}, "", window.location.pathname); guardarProgresoActual(); detenerReproductores(); document.getElementById("embargoCountdownBox")?.remove(); document.getElementById("zonaReproductor")?.classList.remove("trailer-only-mode"); document.getElementById("trailerToolbar")?.classList.remove("open"); document.body.classList.remove("in-detail-view"); actualizarFondoBlurReproductor(""); peliculaActual = null; document.title = "CineStream"; document.getElementById("vistaDetalle").style.display = "none"; document.getElementById("controlesCatalogo").classList.remove("detail-mode"); renderizarHeroSpotlight(); renderizarRecuadrosGeneros(); renderizarTop10Hoy(); filtrar(); }
     function compartirPelicula() { if (navigator.share) navigator.share({ title: peliculaActual?.titulo || "CineStream", url: location.href }).catch(() => {}); else if (navigator.clipboard) { navigator.clipboard.writeText(location.href); mostrarToastCalidad("Enlace copiado"); } }
 
     function sincronizarEmbargoDetalle() {
@@ -1545,11 +1623,15 @@
       const estado = estaBloqueadaPorEstreno(peliculaActual);
       const shell = document.getElementById("videoShell");
       const lista = document.getElementById("listaOpciones");
+      const playerSec = document.getElementById("zonaReproductor");
+      const toolbar = document.getElementById("trailerToolbar");
       let aviso = document.getElementById("embargoCountdownBox");
 
       if (!estado.bloqueada) {
         if (aviso) aviso.remove();
         if (shell) shell.style.display = "flex";
+        playerSec?.classList.remove("trailer-only-mode");
+        toolbar?.classList.remove("open");
         if (lista && lista.dataset.lockedState === "1") {
           lista.dataset.lockedState = "0";
           renderizarBotonesOpciones(peliculaActual, false);
@@ -1557,26 +1639,9 @@
         return;
       }
 
-      if (lista) {
-        lista.dataset.lockedState = "1";
-        const ops = Array.isArray(peliculaActual.opciones) ? peliculaActual.opciones : [];
-        const trailer = ops.find(o => /tr[aá]iler/i.test(o.nombre)) || (peliculaActual.trailer ? { nombre: "Tráiler", url: peliculaActual.trailer } : null);
-        lista.innerHTML = "";
-        if (trailer) {
-          const bTrailer = document.createElement("button");
-          bTrailer.type = "button";
-          bTrailer.className = "option-btn active";
-          bTrailer.textContent = "Tráiler (disponible)";
-          bTrailer.onclick = () => cargarVideoEnReproductor(trailer.url, "Tráiler");
-          lista.appendChild(bTrailer);
-        }
-        const bLock = document.createElement("button");
-        bLock.type = "button";
-        bLock.className = "option-btn locked";
-        bLock.disabled = true;
-        bLock.textContent = `🔒 Español Latino · ${formatearCuentaRegresiva(estado.restanteMs)}`;
-        lista.appendChild(bLock);
-      }
+      const cd = descomponerCuentaRegresiva(estado.restanteMs);
+      const fechaLegible = estado.info?.fecha ? estado.info.fecha.toLocaleString("es-EC", { dateStyle: "full", timeStyle: "short" }) : "";
+      const anioEstreno = estado.info?.anioOriginal ? `Lanzamiento: ${estado.info.anioOriginal}` : "Estreno programado";
 
       if (shell && !aviso) {
         aviso = document.createElement("div");
@@ -1585,15 +1650,41 @@
         shell.parentNode.insertBefore(aviso, shell);
       }
       if (aviso) {
-        const fechaLegible = estado.info?.fecha ? estado.info.fecha.toLocaleString("es-EC", { dateStyle: "full", timeStyle: "short" }) : "";
         aviso.innerHTML = `
-          <div class="options-title">Próximamente</div>
-          <div class="embargo-timer">${formatearCuentaRegresiva(estado.restanteMs)}</div>
-          <div style="color:var(--muted);font-size:0.88rem;">Al liberarse el video (<strong>${escaparHTML(fechaLegible)}</strong>), entrará al catálogo como <strong>Recién agregado</strong>.</div>
+          <div class="embargo-meta-row">
+            <span class="options-title" style="color:#fde68a;">Próximamente · Cuenta regresiva</span>
+            <span class="embargo-release-chip">${escaparHTML(anioEstreno)}</span>
+          </div>
+          <div class="countdown-boxes">
+            <div class="countdown-unit"><span class="countdown-num">${cd.dias}</span><span class="countdown-label">Días</span></div>
+            <div class="countdown-unit"><span class="countdown-num">${cd.horas}</span><span class="countdown-label">Horas</span></div>
+            <div class="countdown-unit"><span class="countdown-num">${cd.mins}</span><span class="countdown-label">Min</span></div>
+            <div class="countdown-unit"><span class="countdown-num">${cd.segs}</span><span class="countdown-label">Seg</span></div>
+          </div>
+          <div style="color:var(--muted);font-size:0.86rem;">Al liberarse el video (<strong>${escaparHTML(fechaLegible)}</strong>), entrará al catálogo como <strong>Recién agregado</strong>.</div>
         `;
       }
-      const tieneTrailer = Boolean(peliculaActual.trailer || (peliculaActual.opciones || []).some(o => /tr[aá]iler/i.test(o.nombre)));
-      if (shell) shell.style.display = tieneTrailer ? "flex" : "none";
+
+      const ops = Array.isArray(peliculaActual.opciones) ? peliculaActual.opciones : [];
+      const trailer = ops.find(o => /tr[aá]iler/i.test(o.nombre)) || (peliculaActual.trailer ? { nombre: "Tráiler", url: peliculaActual.trailer } : null);
+      if (trailer) {
+        playerSec?.classList.add("trailer-only-mode");
+        toolbar?.classList.add("open");
+        const relLabel = document.getElementById("trailerReleaseLabel");
+        const extLink = document.getElementById("trailerToolbarLink");
+        if (relLabel) relLabel.textContent = fechaLegible ? `Estreno: ${fechaLegible}` : "";
+        if (extLink) {
+          const resuelto = resolverEnlaceVideo(trailer.url);
+          extLink.href = resuelto.enlaceExterno || trailer.url;
+        }
+        if (shell) shell.style.display = "flex";
+      } else {
+        playerSec?.classList.remove("trailer-only-mode");
+        toolbar?.classList.remove("open");
+        if (shell) shell.style.display = "none";
+      }
+
+      if (lista) lista.dataset.lockedState = "1";
     }
 
     function renderizarBotonesOpciones(p, mantener = false) {
@@ -1610,6 +1701,8 @@
       }
 
       document.getElementById("embargoCountdownBox")?.remove();
+      document.getElementById("zonaReproductor")?.classList.remove("trailer-only-mode");
+      document.getElementById("trailerToolbar")?.classList.remove("open");
       if (lista) lista.dataset.lockedState = "0";
       if (shell) shell.style.display = "flex";
       renderizarBotonesOpcionesInterna(p, mantener);
@@ -1625,7 +1718,7 @@
 
     function resolverEnlaceVideo(rawUrl) {
       const u = (rawUrl || "").trim(); if (!u) return { modo: "fallback", url: "", enlaceExterno: "", motivo: "Enlace vacío." };
-      const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); if (yt) return { modo: "iframe", url: `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0&playsinline=1`, enlaceExterno: `https://www.youtube.com/watch?v=${yt[1]}` };
+      const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); if (yt) return { modo: "iframe", url: `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0&modestbranding=1&playsinline=1`, enlaceExterno: `https://www.youtube.com/watch?v=${yt[1]}` };
       const tw = u.match(/(?:twitter\.com|x\.com)\/(?:#!\/|[A-Za-z0-9_]+\/status(?:es)?)\/(\d+)/i); if (tw) return { modo: "iframe", url: `https://twitframe.com/show?url=${encodeURIComponent(u)}`, enlaceExterno: u };
       const dr = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=[^&]+&)?id=)([a-zA-Z0-9_-]+)/i); if (dr) return { modo: "iframe", url: `https://drive.google.com/file/d/${dr[1]}/preview`, enlaceExterno: u };
       if (/(terabox|terasharelink|1024tera|mediafire|mega\.nz|filemoon|streamtape)/i.test(u)) return { modo: "fallback", url: u, enlaceExterno: u, motivo: "Este servidor bloquea la reproducción directa dentro del reproductor móvil." };
@@ -1672,7 +1765,7 @@
     function detenerReproductores() { sesionReproduccionId++; streamActualResuelto = ""; clearTimeout(spinnerGuardTimer); clearTimeout(hudTimer); ocultarAvisoCargaLenta(); ocultarDialogoContinuar(); if (stageEl.classList.contains("mobile-fullscreen-stage")) salirPantallaCompletaMovil(); stageEl.classList.remove("has-letterbox"); spinnerEl.classList.remove("show"); claveProgresoActual = ""; destruirHlsActivo(); videoEl.pause(); videoEl.removeAttribute("src"); videoEl.removeAttribute("poster"); iframeEl.src = ""; document.getElementById("progressFill").style.width = "0%"; document.getElementById("timeDisplay").textContent = "0:00 / 0:00"; document.getElementById("externalTrailerBar").style.display = "none"; actualizarBotonPlay(false); }
     function cargarVideoEnReproductor(url, nombre) {
       detenerReproductores(); const token = sesionReproduccionId; actualizarFondoBlurReproductor(peliculaActual?.poster); document.getElementById("fuenteActualTexto").textContent = nombre; const f = resolverEnlaceVideo(url);
-      if (f.modo === "iframe") { claveProgresoActual = ""; videoEl.style.display = "none"; hudEl.style.display = "none"; stageEl.classList.remove("has-letterbox"); iframeEl.style.display = "block"; iframeEl.src = f.url; if (f.enlaceExterno) { document.getElementById("externalTrailerLink").href = f.enlaceExterno; document.getElementById("externalTrailerBar").style.display = "block"; } }
+      if (f.modo === "iframe") { claveProgresoActual = ""; videoEl.style.display = "none"; hudEl.style.display = "none"; stageEl.classList.remove("has-letterbox"); iframeEl.style.display = "block"; iframeEl.src = f.url; }
       else if (f.modo === "fallback") { claveProgresoActual = ""; videoEl.style.display = "none"; iframeEl.style.display = "none"; hudEl.style.display = "none"; stageEl.classList.remove("has-letterbox"); if (f.enlaceExterno) { document.getElementById("externalTrailerLink").href = f.enlaceExterno; document.getElementById("externalTrailerBar").style.display = "block"; } armarAvisoCargaLenta(token, f.motivo || "No se puede reproducir este enlace en el móvil."); }
       else { iframeEl.style.display = "none"; videoEl.style.display = "block"; videoEl.poster = peliculaActual ? normalizarUrlPoster(peliculaActual.poster) : ""; hudEl.style.display = "flex"; hudEl.classList.remove("hidden-hud"); aplicarModoImagen(modoImagenIdx, false); claveProgresoActual = peliculaActual ? `${peliculaActual._slug}::${url.trim()}` : ""; const reg = claveProgresoActual ? leerMapaProgreso()[claveProgresoActual] : null; const seg = reg && Number(reg.time) >= 10 ? Math.floor(Number(reg.time)) : 0; if (seg > 0) { cargarFuenteEnVideoNativo(f.url, false, token); clearTimeout(spinnerGuardTimer); ocultarAvisoCargaLenta(); spinnerEl.classList.remove("show"); videoEl.pause(); mostrarDialogoContinuar(seg); } else cargarFuenteEnVideoNativo(f.url, true, token); }
     }
@@ -1775,7 +1868,7 @@
         const info = parsearFechaEstrenoExacta(p.anio);
         if (!info.esEstreno || info.timestamp > ahora) return;
         huboLiberacion = true;
-        if (info.anioNum) p.anio = String(info.anioNum);
+        p.anio = obtenerAnioLiberado(info, p.anio);
         releasedPromoted[p._slug] = info.timestamp;
         firstSeen[p._slug] = Math.max(info.timestamp, ahora - 1000);
         knownSet.add(p._slug);
@@ -1805,7 +1898,7 @@
         const act = peliculasTodas.find(x => x._slug === peliculaActual._slug);
         if (act) {
           peliculaActual = act;
-          renderizarBotonesOpciones(act, false);
+          actualizarVistaDetalleContenido(act, false);
         }
       }
       return true;
@@ -1822,8 +1915,8 @@
         const diffMs = info.timestamp - ahora;
         if (diffMs > 0) {
           pendientes.push({ p, info, diffMs });
-        } else if (info.anioNum) {
-          p.anio = String(info.anioNum);
+        } else {
+          p.anio = obtenerAnioLiberado(info, p.anio);
         }
       });
 
