@@ -728,13 +728,6 @@
     const PREVIEW_START_SEC = 23 * 60 + 30;
     const PREVIEW_DURATION_SEC = 15;
 
-    const DESTACADOS_BASE = [
-      { titulo: "Vertigo 2: Punto Muerto", anio: "2026", categoria: "Drama, Terror, Suspenso", sinopsis: "Tras perder a su intrépida hermana Shiloh, Jax emprende una peligrosa escalada por los tablones del monte Kwan.", poster: "" },
-      { titulo: "Avengers: Doomsday", anio: "2026", categoria: "Acción, Ciencia ficción", sinopsis: "Los héroes más poderosos de la Tierra enfrentan una amenaza multiversal definitiva bajo el dominio del Doctor Doom.", poster: "" },
-      { titulo: "Spider-Man: Brand New Day", anio: "2026", categoria: "Acción, Aventura", sinopsis: "Peter Parker inicia una nueva etapa en Nueva York mientras el destino de su identidad vuelve a ponerse a prueba.", poster: "" },
-      { titulo: "Resident Evil: Noche Cero", anio: "2026", categoria: "Terror, Suspenso", sinopsis: "Cuando cae la noche sobre la instalación, un nuevo brote biológico desata una lucha desesperada por sobrevivir.", poster: "" }
-    ];
-
     const MODOS_IMAGEN = [
       { id: "estandar", label: "Estándar", clase: "modo-estandar", imax: false, dv: false, toast: "Imagen: Estándar" },
       { id: "imax_dv", label: "IMAX/DV", clase: "modo-imax-dv", imax: true, dv: true, toast: "Imagen: IMAX Expandido + Vision" },
@@ -824,6 +817,28 @@
       if (info?.esFechaCompleta && info.anioNum) return String(info.anioNum);
       const m = String(p?.anio || "").match(/\b(19|20)\d{2}\b/);
       return m ? m[0] : (p?.anio || "");
+    }
+
+    function obtenerPuntajePopularidad(p) {
+      if (!p) return 0;
+      const sheetVistas = Number(p.vistas || 0);
+      if (Number.isFinite(sheetVistas) && sheetVistas > 0) return sheetVistas;
+      let localScore = 0;
+      try {
+        const perfiles = cargarPerfiles();
+        perfiles.forEach((prof) => {
+          const mapa = JSON.parse(localStorage.getItem(`cinestream_progreso_${prof.id}_v1`) || "{}");
+          Object.entries(mapa).forEach(([clave, reg]) => {
+            if (clave.startsWith(`${p._slug}::`)) {
+              localScore += Math.max(1, Math.floor(Number(reg?.time || 0) / 30));
+            }
+          });
+          const saved = JSON.parse(localStorage.getItem(`cinestream_saved_${prof.id}_v1`) || "[]");
+          if (Array.isArray(saved) && saved.includes(p._slug)) localScore += 15;
+        });
+      } catch (_) {}
+      const hash = (p?._slug || "").split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      return localScore * 100 + (74 + (hash % 23));
     }
 
     function calcularEstrellas(p) {
@@ -965,63 +980,128 @@
       return null;
     }
     function guardarEstadoHero(estado) { heroStateCache = estado; try { localStorage.setItem(STORAGE_HERO_STATE_KEY, JSON.stringify(estado)); } catch (e) {} }
-    function construirSlideBase(base) {
-      const slugBase = obtenerSlug(base.titulo);
-      return { ...base, duracion: "", director: "", reparto: "", fecha: "", trailer: "", opciones: [], _slug: slugBase, _generosLista: extraerGenerosLista(base.categoria), _generosNorm: extraerGenerosLista(base.categoria).map(g => g.normalizado), _generosCanonicos: extraerGenerosLista(base.categoria).map(g => g.original), _normTitulo: normalizarTextoBusqueda(base.titulo), _normCategoria: normalizarTextoBusqueda(base.categoria) };
+
+    function limpiarDatosHuerfanosDeSlugsEliminados(slugsActivosSet) {
+      try {
+        const perfiles = cargarPerfiles();
+        perfiles.forEach((prof) => {
+          const kSaved = `cinestream_saved_${prof.id}_v1`;
+          const saved = JSON.parse(localStorage.getItem(kSaved) || "[]");
+          if (Array.isArray(saved)) {
+            const limpios = saved.filter((s) => slugsActivosSet.has(s));
+            if (limpios.length !== saved.length) localStorage.setItem(kSaved, JSON.stringify(limpios));
+          }
+          const kRem = `cinestream_reminders_${prof.id}_v1`;
+          const rems = JSON.parse(localStorage.getItem(kRem) || "[]");
+          if (Array.isArray(rems)) {
+            const limpios = rems.filter((s) => slugsActivosSet.has(s));
+            if (limpios.length !== rems.length) localStorage.setItem(kRem, JSON.stringify(limpios));
+          }
+          const kProg = `cinestream_progreso_${prof.id}_v1`;
+          const mapa = JSON.parse(localStorage.getItem(kProg) || "{}");
+          if (mapa && typeof mapa === "object") {
+            let changed = false;
+            Object.keys(mapa).forEach((clave) => {
+              const slugProg = clave.split("::")[0];
+              if (slugProg && !slugsActivosSet.has(slugProg)) {
+                delete mapa[clave];
+                changed = true;
+              }
+            });
+            if (changed) localStorage.setItem(kProg, JSON.stringify(mapa));
+          }
+        });
+      } catch (_) {}
     }
 
     function obtenerDestacadosRecientes(lista, max = 4) {
-      const baseSlugs = DESTACADOS_BASE.map(b => obtenerSlug(b.titulo)), mapaPorSlug = new Map();
-      DESTACADOS_BASE.forEach(base => { const s = construirSlideBase(base); mapaPorSlug.set(s._slug, s); });
-      const slugsSheet = [], setSheet = new Set();
-      lista.forEach(p => { if (!p || !p._slug || esProximoEstreno(p)) return; mapaPorSlug.set(p._slug, p); if (!setSheet.has(p._slug)) { setSheet.add(p._slug); slugsSheet.push(p._slug); } });
-      const slugsDisponibles = new Set([...slugsSheet, ...baseSlugs]), ahora = Date.now();
+      const mapaPorSlug = new Map();
+      const slugsSheet = [];
+      const slugsTodosActivos = new Set();
+
+      peliculasTodas.forEach((p) => {
+        if (p && p._slug) slugsTodosActivos.add(p._slug);
+      });
+      limpiarDatosHuerfanosDeSlugsEliminados(slugsTodosActivos);
+
+      lista.forEach((p) => {
+        if (!p || !p._slug || esProximoEstreno(p)) return;
+        if (!p.poster || !String(p.poster).trim()) return;
+        mapaPorSlug.set(p._slug, p);
+        if (!slugsSheet.includes(p._slug)) slugsSheet.push(p._slug);
+      });
+
+      const disponiblesSet = new Set(slugsSheet);
+      const ahora = Date.now();
       let estado = leerEstadoHero();
-      if (!estado || !estado.knownSlugs.length) {
-        const heroInicial = baseSlugs.slice(0, max);
-        estado = { version: 4, heroQueue: heroInicial, knownSlugs: Array.from(new Set([...slugsSheet, ...baseSlugs])), firstSeen: {}, releasedPromoted: {} };
-        guardarEstadoHero(estado);
+      if (!estado) {
+        estado = { version: 4, heroQueue: [], knownSlugs: [], firstSeen: {}, releasedPromoted: {} };
       }
+
       const prevJson = JSON.stringify(estado);
-      const knownSet = new Set(estado.knownSlugs.filter(s => slugsDisponibles.has(s)));
-      const nuevasSlugs = slugsSheet.filter(slug => !knownSet.has(slug));
-      let heroQueue = estado.heroQueue.filter((slug, i, arr) => arr.indexOf(slug) === i && slugsDisponibles.has(slug));
-      const firstSeen = { ...estado.firstSeen };
-      const releasedPromoted = { ...(estado.releasedPromoted || {}) };
+      const knownSet = new Set((estado.knownSlugs || []).filter((s) => disponiblesSet.has(s)));
+      const nuevasSlugs = slugsSheet.filter((slug) => !knownSet.has(slug));
+      let heroQueue = (estado.heroQueue || []).filter((slug, i, arr) => arr.indexOf(slug) === i && disponiblesSet.has(slug));
+      const firstSeen = {};
+      const releasedPromoted = {};
+
+      Object.entries(estado.firstSeen || {}).forEach(([slug, ts]) => {
+        if (disponiblesSet.has(slug)) firstSeen[slug] = ts;
+      });
+      Object.entries(estado.releasedPromoted || {}).forEach(([slug, ts]) => {
+        if (disponiblesSet.has(slug)) releasedPromoted[slug] = ts;
+      });
 
       if (nuevasSlugs.length > 0) {
-        nuevasSlugs.forEach(slug => {
+        nuevasSlugs.forEach((slug) => {
           knownSet.add(slug);
           const peli = mapaPorSlug.get(slug);
           const fechaSheetMs = parsearFechaMs(peli?.fecha);
           firstSeen[slug] = Math.min(fechaSheetMs > 0 ? fechaSheetMs : ahora, ahora);
-          heroQueue = [slug, ...heroQueue.filter(s => s !== slug)];
+          heroQueue = [slug, ...heroQueue.filter((s) => s !== slug)];
         });
       }
 
-      peliculasTodas.forEach(peli => {
-        if (!peli?._slug || esProximoEstreno(peli)) return;
+      peliculasTodas.forEach((peli) => {
+        if (!peli?._slug || esProximoEstreno(peli) || !disponiblesSet.has(peli._slug)) return;
         const infoEstreno = parsearFechaEstrenoExacta(peli.anio);
         if (!infoEstreno.esEstreno) return;
         if (infoEstreno.timestamp <= ahora && !releasedPromoted[peli._slug]) {
           releasedPromoted[peli._slug] = infoEstreno.timestamp;
           firstSeen[peli._slug] = Math.max(infoEstreno.timestamp, ahora - 1000);
-          heroQueue = [peli._slug, ...heroQueue.filter(s => s !== peli._slug)];
+          heroQueue = [peli._slug, ...heroQueue.filter((s) => s !== peli._slug)];
         }
       });
 
-      Object.keys(firstSeen).forEach(slug => {
-        if (!slugsDisponibles.has(slug) || (ahora - Number(firstSeen[slug] || 0)) > NUEVO_MAX_AGE_MS * 3) delete firstSeen[slug];
+      Object.keys(firstSeen).forEach((slug) => {
+        if (!disponiblesSet.has(slug) || (ahora - Number(firstSeen[slug] || 0)) > NUEVO_MAX_AGE_MS * 3) delete firstSeen[slug];
       });
-      for (const bSlug of baseSlugs) {
-        if (heroQueue.length >= max) break;
-        if (!heroQueue.includes(bSlug)) heroQueue.push(bSlug);
+
+      if (heroQueue.length < max) {
+        const candidatasMejorVistas = [...slugsSheet]
+          .filter((slug) => !heroQueue.includes(slug))
+          .sort((a, b) => {
+            const pa = mapaPorSlug.get(a), pb = mapaPorSlug.get(b);
+            const diffPop = obtenerPuntajePopularidad(pb) - obtenerPuntajePopularidad(pa);
+            if (diffPop !== 0) return diffPop;
+            return (pa?._ordenSheet ?? 0) - (pb?._ordenSheet ?? 0);
+          });
+        for (const cand of candidatasMejorVistas) {
+          if (heroQueue.length >= max) break;
+          heroQueue.push(cand);
+        }
       }
       heroQueue = heroQueue.slice(0, max);
 
-      const nuevoEstado = { version: 4, heroQueue, knownSlugs: Array.from(knownSet), firstSeen, releasedPromoted };
+      const nuevoEstado = {
+        version: 4,
+        heroQueue,
+        knownSlugs: Array.from(new Set([...slugsSheet, ...knownSet])),
+        firstSeen,
+        releasedPromoted
+      };
       if (JSON.stringify(nuevoEstado) !== prevJson) guardarEstadoHero(nuevoEstado);
-      return heroQueue.map(slug => mapaPorSlug.get(slug)).filter(Boolean);
+      return heroQueue.map((slug) => mapaPorSlug.get(slug)).filter(Boolean);
     }
 
     function obtenerEtiquetaNovedad(p, contexto = "grid") {
@@ -1081,7 +1161,7 @@
       top10SesionCache = { firma: firmaActual, items };
       return items;
     }
-    function firmaListaNormalizada(lista) { return lista.map(p => `${p._slug || obtenerSlug(p.titulo)}|${p.anio || ""}|${p.fecha || ""}|${(p.opciones || []).length}|${p.poster ? 1 : 0}`).join(";"); }
+    function firmaListaNormalizada(lista) { return lista.map(p => `${p._slug || obtenerSlug(p.titulo)}|${p.anio || ""}|${p.fecha || ""}|${p.vistas || ""}|${(p.opciones || []).length}|${p.poster ? 1 : 0}`).join(";"); }
 
     function crearNieveGlobal() {
       const layer = document.getElementById("globalSnowLayer"); if (!layer || layer.childElementCount) return;
@@ -1210,7 +1290,7 @@
       let idx = 2;
       Object.entries(raw).forEach(([k, v]) => { const kn = limpiarClaveColumna(k), val = normalizarUrlEnlaceCatalogo(v); if (!val.startsWith("http") || ignoradas.has(kn) || val === trailer || val === latinoUrl) return; opciones.push({ nombre: `Opción ${idx}`, url: val }); idx++; });
       const generosLista = extraerGenerosLista(mapa.categoria || mapa.genero || mapa.categorias || "");
-      return { titulo, poster: mapa.posterurl || mapa.poster || mapa.portada || mapa.imagen || "", categoria: mapa.categoria || mapa.genero || "", anio: mapa.anio || mapa.ano || mapa.year || "", duracion: mapa.duracion || mapa.tiempo || "", sinopsis: mapa.sinopsis || mapa.descripcion || "", director: mapa.director || "", reparto: mapa.actores || mapa.reparto || "", fecha: mapa.fecha || "", trailer, opciones, _slug: obtenerSlug(titulo), _generosLista: generosLista, _generosNorm: generosLista.map(g => g.normalizado), _generosCanonicos: generosLista.map(g => g.original), _normTitulo: normalizarTextoBusqueda(titulo), _normCategoria: normalizarTextoBusqueda(mapa.categoria || "") };
+      return { titulo, poster: mapa.posterurl || mapa.poster || mapa.portada || mapa.imagen || "", categoria: mapa.categoria || mapa.genero || "", anio: mapa.anio || mapa.ano || mapa.year || "", duracion: mapa.duracion || mapa.tiempo || "", sinopsis: mapa.sinopsis || mapa.descripcion || "", director: mapa.director || "", reparto: mapa.actores || mapa.reparto || "", fecha: mapa.fecha || "", vistas: Number(mapa.vistas || mapa.reproducciones || 0) || 0, trailer, opciones, _slug: obtenerSlug(titulo), _generosLista: generosLista, _generosNorm: generosLista.map(g => g.normalizado), _generosCanonicos: generosLista.map(g => g.original), _normTitulo: normalizarTextoBusqueda(titulo), _normCategoria: normalizarTextoBusqueda(mapa.categoria || "") };
     }
 
     function guardarCacheCatalogo(filas) { try { localStorage.setItem(STORAGE_CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), filas: filas.slice(0, 250) })); } catch (e) {} }
@@ -1303,9 +1383,10 @@
       recomputarCatalogoLiberado();
       heroSlides = obtenerDestacadosRecientes(peliculas, 4);
       if (heroSlides[0]?._slug && heroSlides[0]._slug !== prevFirstSlug) heroIndex = 0;
+      else if (heroIndex >= heroSlides.length) heroIndex = 0;
       document.getElementById("loader").style.display = "none";
       if (!estaEnVistaDetalle()) { renderizarHeroSpotlight(); renderizarRecuadrosGeneros(); renderizarTop10Hoy(); }
-      else if (esVivo && peliculaActual) { const act = peliculasTodas.find(p => p._slug === peliculaActual._slug); if (act) { peliculaActual = act; actualizarVistaDetalleContenido(act, true); } }
+      else if (esVivo && peliculaActual) { const act = peliculasTodas.find(p => p._slug === peliculaActual._slug); if (act) { peliculaActual = act; actualizarVistaDetalleContenido(act, true); } else { volverAlCatalogo(); return; } }
       filtrar();
     }
 
@@ -1680,7 +1761,7 @@
       let huboLiberacion = false;
       const estado = leerEstadoHero() || {
         version: 4,
-        heroQueue: DESTACADOS_BASE.map(b => obtenerSlug(b.titulo)),
+        heroQueue: [],
         knownSlugs: [],
         firstSeen: {},
         releasedPromoted: {}
@@ -1828,6 +1909,7 @@
   </script>
 </body>
 </html>
+
 
 
 
