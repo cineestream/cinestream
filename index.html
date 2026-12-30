@@ -184,7 +184,6 @@
     .genre-pill-box { padding: 12px 22px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 0.92rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex: 0 0 auto; touch-action: manipulation; }
     .genre-pill-box.active { background: var(--accent-soft); border-color: var(--accent); color: #f3d57a; }
 
-    /* PRÓXIMOS ESTRENOS + CONTEO EN VIVO (ARRIBA, JUSTO TRAS CATEGORÍAS) */
     .upcoming-section-wrap {
       max-width: 1360px; margin: 14px auto 12px;
       padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
@@ -943,7 +942,13 @@
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_HERO_STATE_KEY));
         if (raw && raw.version === 4 && Array.isArray(raw.heroQueue) && Array.isArray(raw.knownSlugs)) {
-          heroStateCache = { version: 4, heroQueue: raw.heroQueue.filter((s, i, arr) => typeof s === "string" && s && arr.indexOf(s) === i), knownSlugs: raw.knownSlugs.filter((s, i, arr) => typeof s === "string" && s && arr.indexOf(s) === i), firstSeen: raw.firstSeen && typeof raw.firstSeen === "object" ? raw.firstSeen : {} };
+          heroStateCache = {
+            version: 4,
+            heroQueue: raw.heroQueue.filter((s, i, arr) => typeof s === "string" && s && arr.indexOf(s) === i),
+            knownSlugs: raw.knownSlugs.filter((s, i, arr) => typeof s === "string" && s && arr.indexOf(s) === i),
+            firstSeen: raw.firstSeen && typeof raw.firstSeen === "object" ? raw.firstSeen : {},
+            releasedPromoted: raw.releasedPromoted && typeof raw.releasedPromoted === "object" ? raw.releasedPromoted : {}
+          };
           return heroStateCache;
         }
       } catch (e) {}
@@ -954,6 +959,7 @@
       const slugBase = obtenerSlug(base.titulo);
       return { ...base, duracion: "", director: "", reparto: "", fecha: "", trailer: "", opciones: [], _slug: slugBase, _generosLista: extraerGenerosLista(base.categoria), _generosNorm: extraerGenerosLista(base.categoria).map(g => g.normalizado), _generosCanonicos: extraerGenerosLista(base.categoria).map(g => g.original), _normTitulo: normalizarTextoBusqueda(base.titulo), _normCategoria: normalizarTextoBusqueda(base.categoria) };
     }
+
     function obtenerDestacadosRecientes(lista, max = 4) {
       const baseSlugs = DESTACADOS_BASE.map(b => obtenerSlug(b.titulo)), mapaPorSlug = new Map();
       DESTACADOS_BASE.forEach(base => { const s = construirSlideBase(base); mapaPorSlug.set(s._slug, s); });
@@ -963,41 +969,73 @@
       let estado = leerEstadoHero();
       if (!estado || !estado.knownSlugs.length) {
         const heroInicial = baseSlugs.slice(0, max);
-        estado = { version: 4, heroQueue: heroInicial, knownSlugs: Array.from(new Set([...slugsSheet, ...baseSlugs])), firstSeen: {} };
-        guardarEstadoHero(estado); return heroInicial.map(slug => mapaPorSlug.get(slug)).filter(Boolean);
+        estado = { version: 4, heroQueue: heroInicial, knownSlugs: Array.from(new Set([...slugsSheet, ...baseSlugs])), firstSeen: {}, releasedPromoted: {} };
+        guardarEstadoHero(estado);
       }
-      const prevJson = JSON.stringify(estado), knownSet = new Set(estado.knownSlugs.filter(s => slugsDisponibles.has(s)));
+      const prevJson = JSON.stringify(estado);
+      const knownSet = new Set(estado.knownSlugs.filter(s => slugsDisponibles.has(s)));
       const nuevasSlugs = slugsSheet.filter(slug => !knownSet.has(slug));
       let heroQueue = estado.heroQueue.filter((slug, i, arr) => arr.indexOf(slug) === i && slugsDisponibles.has(slug));
       const firstSeen = { ...estado.firstSeen };
+      const releasedPromoted = { ...(estado.releasedPromoted || {}) };
+
+      // 1. Películas nuevas en el Sheet: solo entran a novedad si NO están bloqueadas por estreno futuro
       if (nuevasSlugs.length > 0) {
         nuevasSlugs.forEach(slug => {
           knownSet.add(slug);
           const peli = mapaPorSlug.get(slug);
           const infoEstreno = parsearFechaEstrenoExacta(peli?.anio);
-          // Si tiene fecha de estreno futura, no se agrega a "Recién agregados"
           if (infoEstreno.esEstreno && infoEstreno.timestamp > ahora) return;
           const fechaSheetMs = parsearFechaMs(peli?.fecha);
-          firstSeen[slug] = fechaSheetMs > 0 ? fechaSheetMs : ahora;
+          const refMs = infoEstreno.esEstreno ? infoEstreno.timestamp : (fechaSheetMs > 0 ? fechaSheetMs : ahora);
+          firstSeen[slug] = Math.min(refMs, ahora);
+          if (infoEstreno.esEstreno) releasedPromoted[slug] = infoEstreno.timestamp;
           heroQueue = [slug, ...heroQueue.filter(s => s !== slug)];
         });
       }
-      Object.keys(firstSeen).forEach(slug => { if (!slugsDisponibles.has(slug) || (ahora - Number(firstSeen[slug] || 0)) > NUEVO_MAX_AGE_MS * 3) delete firstSeen[slug]; });
-      for (const bSlug of baseSlugs) { if (heroQueue.length >= max) break; if (!heroQueue.includes(bSlug)) heroQueue.push(bSlug); }
+
+      // 2. Películas que ya estaban en el Sheet como próximo estreno y acaban de liberarse
+      slugsSheet.forEach(slug => {
+        const peli = mapaPorSlug.get(slug);
+        const infoEstreno = parsearFechaEstrenoExacta(peli?.anio);
+        if (!infoEstreno.esEstreno) return;
+        if (infoEstreno.timestamp <= ahora && !releasedPromoted[slug]) {
+          releasedPromoted[slug] = infoEstreno.timestamp;
+          firstSeen[slug] = infoEstreno.timestamp;
+          heroQueue = [slug, ...heroQueue.filter(s => s !== slug)];
+        }
+      });
+
+      Object.keys(firstSeen).forEach(slug => {
+        if (!slugsDisponibles.has(slug) || (ahora - Number(firstSeen[slug] || 0)) > NUEVO_MAX_AGE_MS * 3) delete firstSeen[slug];
+      });
+      for (const bSlug of baseSlugs) {
+        if (heroQueue.length >= max) break;
+        if (!heroQueue.includes(bSlug)) heroQueue.push(bSlug);
+      }
       heroQueue = heroQueue.slice(0, max);
-      const nuevoEstado = { version: 4, heroQueue, knownSlugs: Array.from(knownSet), firstSeen };
+
+      const nuevoEstado = { version: 4, heroQueue, knownSlugs: Array.from(knownSet), firstSeen, releasedPromoted };
       if (JSON.stringify(nuevoEstado) !== prevJson) guardarEstadoHero(nuevoEstado);
       return heroQueue.map(slug => mapaPorSlug.get(slug)).filter(Boolean);
     }
+
     function obtenerEtiquetaNovedad(p, contexto = "grid") {
-      if (!p || !p._slug) return ""; const estado = leerEstadoHero(); if (!estado) return "";
-      const ahora = Date.now(), fechaSheetMs = parsearFechaMs(p.fecha), seenMs = Number(estado.firstSeen?.[p._slug] || 0);
-      const refMs = fechaSheetMs > 0 ? fechaSheetMs : seenMs;
-      if (!refMs || (ahora - refMs) > NUEVO_MAX_AGE_MS) return "";
+      if (!p || !p._slug) return "";
+      if (estaBloqueadaPorEstreno(p).bloqueada) return "";
+      const estado = leerEstadoHero();
+      if (!estado) return "";
+      const ahora = Date.now();
+      const infoEstreno = parsearFechaEstrenoExacta(p.anio);
+      const fechaSheetMs = parsearFechaMs(p.fecha);
+      const seenMs = Number(estado.firstSeen?.[p._slug] || 0);
+      const refMs = infoEstreno.esEstreno ? infoEstreno.timestamp : (seenMs || fechaSheetMs);
+      if (!refMs || refMs > ahora || (ahora - refMs) > NUEVO_MAX_AGE_MS) return "";
       const idxHero = estado.heroQueue.indexOf(p._slug);
       if (contexto === "hero") return idxHero === 0 ? "Recién agregado" : "Nuevo";
       return idxHero === 0 ? "Recién agregado" : (idxHero > 0 && idxHero <= 3 ? "Nuevo" : "");
     }
+
     function renderBadgeNovedadHTML(p, contexto = "grid") {
       const nov = obtenerEtiquetaNovedad(p, contexto);
       if (!nov) return "";
@@ -1582,6 +1620,36 @@
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#121826"/><text x="50%" y="50%" fill="#9fb0d0" font-family="sans-serif" font-size="22" text-anchor="middle">${safe}</text></svg>`);
     }
 
+    function promoverEstrenosLiberados() {
+      const ahora = Date.now();
+      let huboLiberacion = false;
+
+      peliculas.forEach((p) => {
+        const info = parsearFechaEstrenoExacta(p.anio);
+        if (!info.esEstreno || info.timestamp > ahora) return;
+        huboLiberacion = true;
+        if (info.anioNum) p.anio = String(info.anioNum);
+      });
+
+      if (!huboLiberacion) return false;
+
+      heroSlides = obtenerDestacadosRecientes(peliculas, 4);
+      heroIndex = 0;
+      if (!estaEnVistaDetalle()) {
+        renderizarHeroSpotlight();
+        renderizarRecuadrosGeneros();
+        renderizarTop10Hoy();
+        filtrar();
+      } else if (peliculaActual) {
+        const act = peliculas.find(x => x._slug === peliculaActual._slug);
+        if (act) {
+          peliculaActual = act;
+          renderizarBotonesOpciones(act, false);
+        }
+      }
+      return true;
+    }
+
     function renderizarProximosEstrenos() {
       const sec = document.getElementById("upcomingSection"), grid = document.getElementById("upcomingGrid");
       if (!sec || !grid || estaEnVistaDetalle() || !Array.isArray(peliculas)) { if (sec) sec.style.display = "none"; return; }
@@ -1594,7 +1662,6 @@
         if (diffMs > 0) {
           pendientes.push({ p, info, diffMs });
         } else if (info.anioNum) {
-          // Ya se estrenó: libera en su ficha sin mover a "Recién agregados"
           p.anio = String(info.anioNum);
         }
       });
@@ -1673,22 +1740,15 @@
         else badge.textContent = formatearCuentaRegresiva(diff);
       });
       if (huboLiberacion) {
+        promoverEstrenosLiberados();
         renderizarProximosEstrenos();
-        if (estaEnVistaDetalle() && peliculaActual) {
-          const act = peliculas.find(x => x._slug === peliculaActual._slug);
-          if (act) {
-            const info = parsearFechaEstrenoExacta(act.anio);
-            act.anio = String(info.anioNum || obtenerAnioVisual(act));
-            peliculaActual = act;
-            renderizarBotonesOpciones(act, false);
-          }
-        }
       }
       sincronizarEmbargoDetalle();
     }, 1000);
   </script>
 </body>
 </html>
+
 
 
 
