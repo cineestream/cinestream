@@ -340,6 +340,9 @@
     .upcoming-title { font-size: 1.32rem; font-weight: 900; color: #e0f2fe; }
     .upcoming-sub { font-size: 0.82rem; color: #7dd3fc; font-weight: 600; }
     .upcoming-grid { display: grid; grid-template-columns: 1.45fr repeat(3, 1fr); gap: 14px; }
+    .upcoming-grid.count-1 { grid-template-columns: 1fr; }
+    .upcoming-grid.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .upcoming-grid.count-3 { grid-template-columns: 1.35fr repeat(2, 1fr); }
     .upcoming-card { position: relative; border-radius: 18px; overflow: hidden; background: var(--surface); border: 1px solid rgba(125, 211, 252, 0.25); display: flex; flex-direction: column; justify-content: flex-end; min-height: 290px; }
     .upcoming-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
     .upcoming-card-grad { position: relative; z-index: 1; padding: 16px; background: linear-gradient(180deg, transparent 0%, rgba(8, 11, 18, 0.88) 45%, rgba(8, 11, 18, 0.98) 100%); display: flex; flex-direction: column; gap: 8px; }
@@ -505,7 +508,7 @@
       #buscador { padding: 10px 66px 10px 38px; font-size: 16px; }
       .hero-spotlight-wrap, .top10-section-wrap, .rows-container, .search-banner-wrap, .upcoming-section-wrap, .catalog-ver-mas-wrap, .skeleton-grid { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
       .top10-arrow { display: none !important; }
-      .upcoming-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .upcoming-grid, .upcoming-grid.count-2, .upcoming-grid.count-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .upcoming-card:first-child { grid-column: 1 / -1; min-height: 240px; }
       .genre-pills-wrap { margin-top: 14px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); gap: 8px; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
       .genre-pills-wrap::-webkit-scrollbar { display: none; }
@@ -1394,7 +1397,6 @@
         const base = peliculas.slice(0, limiteCatalogoVisible), rest = Math.max(0, peliculas.length - base.length);
         document.getElementById("catalogVerMasBadge").textContent = `+${rest}`; verMasWrap.style.display = rest > 0 ? "flex" : "none";
         gridEl.style.display = "grid"; renderizar(base);
-        if (typeof window.renderizarProximosEstrenos === "function") window.renderizarProximosEstrenos();
         return;
       }
       upcomingEl.style.display = "none";
@@ -1575,6 +1577,7 @@
 
     (function initProximosEstrenos() {
       const MS_DIA = 86400000;
+      let refrescandoLlegadas = false;
 
       function claveRecordatorios() {
         return `cinestream_reminders_${obtenerPerfilActivoId()}_v1`;
@@ -1650,6 +1653,7 @@
         const recordatorios = new Set(leerRecordatorios());
         const ahora = Date.now();
         const pendientes = [];
+        let huboLlegadas = false;
 
         peliculas.forEach((p) => {
           const info = parsearFechaEstrenoHoja(p.anio);
@@ -1667,11 +1671,22 @@
                   estado.heroQueue = [p._slug, ...estado.heroQueue].slice(0, 4);
                 }
                 guardarEstadoHero(estado);
+                huboLlegadas = true;
               }
             }
-            if (info.anioNum) p.anio = String(info.anioNum);
+            if (info.anioNum && p.anio !== String(info.anioNum)) {
+              p.anio = String(info.anioNum);
+              huboLlegadas = true;
+            }
           }
         });
+
+        if (huboLlegadas && !refrescandoLlegadas) {
+          refrescandoLlegadas = true;
+          renderizarHeroSpotlight();
+          renderizar(peliculas.slice(0, limiteCatalogoVisible));
+          refrescandoLlegadas = false;
+        }
 
         pendientes.sort((a, b) => a.info.diffDias - b.info.diffDias || (a.p._ordenSheet ?? 0) - (b.p._ordenSheet ?? 0));
         const fifo = pendientes.slice(0, 4);
@@ -1680,9 +1695,9 @@
           return;
         }
 
+        grid.className = `upcoming-grid count-${fifo.length}`;
         grid.innerHTML = fifo.map(({ p, info }) => {
           const activo = recordatorios.has(p._slug);
-          const trailerUrl = p.trailer || (p.opciones?.[0]?.url || "");
           return `
             <article class="upcoming-card">
               <img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="lazy" referrerpolicy="no-referrer">
@@ -1690,8 +1705,8 @@
                 <span class="upcoming-countdown">${escaparHTML(info.texto)}</span>
                 <div class="upcoming-name">${escaparHTML(p.titulo)}</div>
                 <div class="upcoming-actions">
-                  <button type="button" class="upcoming-btn primary" onclick="abrirSoloTrailerEstreno('${escaparHTML(p._slug)}', '${escaparHTML(trailerUrl)}')">Ver tráiler</button>
-                  <button type="button" class="upcoming-btn ${activo ? "active" : ""}" onclick="toggleRecordatorioEstreno('${escaparHTML(p._slug)}')">${activo ? "Recordatorio activo" : "Recordarme"}</button>
+                  <button type="button" class="upcoming-btn primary" data-trailer-slug="${escaparHTML(p._slug)}" onclick="abrirSoloTrailerEstreno(this.dataset.trailerSlug)">Ver tráiler</button>
+                  <button type="button" class="upcoming-btn ${activo ? "active" : ""}" data-reminder-slug="${escaparHTML(p._slug)}" onclick="toggleRecordatorioEstreno(this.dataset.reminderSlug)">${activo ? "Recordatorio activo" : "Recordarme"}</button>
                 </div>
               </div>
             </article>`;
@@ -1701,9 +1716,10 @@
       }
       window.renderizarProximosEstrenos = renderizarProximosEstrenos;
 
-      window.abrirSoloTrailerEstreno = function(slug, trailerUrl) {
+      window.abrirSoloTrailerEstreno = function(slug, trailerUrlOverride = "") {
         const base = peliculas.find((x) => x._slug === slug);
         if (!base) return;
+        const trailerUrl = trailerUrlOverride || base.trailer || (base.opciones?.[0]?.url || "");
         const copia = {
           ...base,
           opciones: trailerUrl ? [{ nombre: "Tráiler", url: trailerUrl }] : []
