@@ -170,6 +170,7 @@
     .genre-pills-wrap { max-width: 1360px; margin: 18px auto 0; padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left)); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
     .genre-pill-box { padding: 12px 22px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 0.92rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex: 0 0 auto; touch-action: manipulation; }
     .genre-pill-box.active { background: var(--accent-soft); border-color: var(--accent); color: #f3d57a; }
+    .metric-toggle-btn { margin-left: auto; padding: 10px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(229, 193, 88, 0.35); color: #f3d57a; font-size: 0.84rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
     .top10-section-wrap { max-width: 1360px; margin: 26px auto 0; padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left)); display: none; }
     .top10-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #cbd5e1; margin-bottom: 6px; }
@@ -177,17 +178,7 @@
     .top10-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
     .top10-title { font-size: clamp(1.35rem, 2.3vw, 1.8rem); font-weight: 900; letter-spacing: -0.02em; }
     .top10-browse-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06); color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .top10-carousel-wrap { position: relative; display: flex; align-items: center; }
-    .top10-arrow {
-      position: absolute; top: 50%; right: 8px; transform: translateY(-50%); z-index: 6;
-      width: 44px; height: 44px; border-radius: 50%;
-      border: 1px solid rgba(229, 193, 88, 0.45); background: rgba(16, 22, 34, 0.9);
-      color: var(--accent); font-size: 1.5rem;
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; box-shadow: 0 12px 28px rgba(2, 6, 23, 0.72);
-    }
-    @media (hover: none) and (pointer: coarse) { .top10-arrow { display: none !important; } }
-    .top10-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 310px); gap: 22px; overflow-x: auto; scroll-behavior: smooth; padding: 10px 2px 14px; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; width: 100%; }
+    .top10-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 310px); gap: 22px; overflow-x: auto; scroll-behavior: smooth; padding: 10px 2px 14px; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
     .top10-track::-webkit-scrollbar { display: none; }
     .top10-card { position: relative; display: flex; align-items: flex-end; cursor: pointer; min-width: 0; touch-action: manipulation; }
     .top10-rank { font-size: 4.4rem; font-weight: 900; line-height: 0.82; color: transparent; -webkit-text-stroke: 2px rgba(243, 246, 251, 0.34); margin-right: -12px; z-index: 2; pointer-events: none; user-select: none; font-variant-numeric: tabular-nums; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), -webkit-text-stroke-color 0.32s ease; }
@@ -476,7 +467,6 @@
       select { max-width: 148px; font-size: 0.84rem; }
       #buscador { padding: 10px 66px 10px 38px; font-size: 16px; }
       .hero-spotlight-wrap, .top10-section-wrap, .rows-container, .search-banner-wrap, .upcoming-section-wrap, .catalog-ver-mas-wrap, .skeleton-grid { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
-      .top10-arrow { display: none !important; }
       .upcoming-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .upcoming-card:first-child { grid-column: 1 / -1; min-height: 240px; }
       .genre-pills-wrap { margin-top: 14px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); gap: 8px; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
@@ -732,6 +722,7 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby_8hmwiHTA3iMEOSj7rD9FO6C9KBU-ey4D1_ogg7k0GkfD0C83QGwS_-8qEjSw61HM/exec";
     const PAYPAL_CLIENT_ID = "BAAHL2SgdtAHCqM9iRVTvAxEzh3GsOTFvgKvR-60iP19JdzdrCj3G3Hh7MAn9kikapoFvSe0UAW-KhGMil";
     const PAYPAL_BUSINESS_EMAIL = "josejordanpena@gmail.com";
+    const STORAGE_VIEWS_KEY = "cinestream_views_v1";
     const STORAGE_HERO_STATE_KEY = "cinestream_hero_state_v4";
     const STORAGE_CATALOG_CACHE_KEY = "cinestream_catalog_cache_v1";
     const STORAGE_PICTURE_MODE_KEY = "cinestream_picture_mode_v1";
@@ -761,22 +752,34 @@
     else if (esAndroid) document.body.classList.add("platform-android");
     else document.body.classList.add("platform-desktop");
 
-    let heroStateCache = null, modoImagenIdx = 0, soloGuardadosActivo = false, top10SesionCache = null;
+    let heroStateCache = null, modoImagenIdx = 0, soloGuardadosActivo = false, mostrarReproducciones = false;
     const posterCache = new Map(), previewClipCache = new Map();
     let previewObserver = null;
 
     function estaEnVistaDetalle() { return document.getElementById("vistaDetalle")?.style.display === "block"; }
+    function leerMapaVistas() { try { return JSON.parse(localStorage.getItem(STORAGE_VIEWS_KEY)) || {}; } catch (e) { return {}; } }
+    function obtenerTotalVistas(p) { return Number(leerMapaVistas()[p._slug] || p.vistas || 0); }
+    function registrarVistaPelicula(slug) {
+      if (!slug) return;
+      const m = leerMapaVistas(); m[slug] = (Number(m[slug]) || 0) + 1;
+      try { localStorage.setItem(STORAGE_VIEWS_KEY, JSON.stringify(m)); } catch (e) {}
+    }
 
     function calcularEstrellas(p) {
-      const anioNum = parseInt(p?.anio, 10) || 2024;
-      const hash = (p?._slug || "").split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-      const stars = Math.min(5, Math.max(3, 3 + ((hash + anioNum) % 3)));
+      const v = obtenerTotalVistas(p);
+      const stars = Math.min(5, Math.max(3, Math.round(3 + (v % 25) / 12)));
       return "★".repeat(stars) + "☆".repeat(5 - stars);
     }
-    function formatearCalificacion(p) {
-      const hash = (p?._slug || "").split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-      const score = 74 + (hash % 23);
+    function formatearCalificacionOMetricas(p) {
+      if (mostrarReproducciones) return `▶ ${obtenerTotalVistas(p).toLocaleString("es-ES")} reprod.`;
+      const score = Math.min(98, Math.max(71, 71 + (obtenerTotalVistas(p) % 28)));
       return `${calcularEstrellas(p)} ${score}%`;
+    }
+    function alternarMetricaCalificacion() {
+      mostrarReproducciones = !mostrarReproducciones;
+      const btn = document.getElementById("metricToggleBtn");
+      if (btn) btn.textContent = mostrarReproducciones ? "★ Ver estrellas" : "▶ Ver reproducciones";
+      if (!estaEnVistaDetalle()) { pintarSlideHero(); renderizarTop10Hoy(); filtrar(); }
     }
 
     function obtenerFuenteMiniAvance(p) {
@@ -920,7 +923,7 @@
     function guardarEstadoHero(estado) { heroStateCache = estado; try { localStorage.setItem(STORAGE_HERO_STATE_KEY, JSON.stringify(estado)); } catch (e) {} }
     function construirSlideBase(base) {
       const slugBase = obtenerSlug(base.titulo);
-      return { ...base, duracion: "", director: "", reparto: "", fecha: "", trailer: "", opciones: [], _slug: slugBase, _generosLista: extraerGenerosLista(base.categoria), _generosNorm: extraerGenerosLista(base.categoria).map(g => g.normalizado), _generosCanonicos: extraerGenerosLista(base.categoria).map(g => g.original), _normTitulo: normalizarTextoBusqueda(base.titulo), _normCategoria: normalizarTextoBusqueda(base.categoria) };
+      return { ...base, duracion: "", director: "", reparto: "", fecha: "", vistas: 0, trailer: "", opciones: [], _slug: slugBase, _generosLista: extraerGenerosLista(base.categoria), _generosNorm: extraerGenerosLista(base.categoria).map(g => g.normalizado), _generosCanonicos: extraerGenerosLista(base.categoria).map(g => g.original), _normTitulo: normalizarTextoBusqueda(base.titulo), _normCategoria: normalizarTextoBusqueda(base.categoria) };
     }
     function obtenerDestacadosRecientes(lista, max = 4) {
       const baseSlugs = DESTACADOS_BASE.map(b => obtenerSlug(b.titulo)), mapaPorSlug = new Map();
@@ -973,26 +976,15 @@
       return ` data-clip-url="${escaparHTML(previewUrl)}" data-clip-poster="${escaparHTML(poster)}" data-clip-key="${escaparHTML(clipKey)}"`;
     }
 
-    function ordenarCatalogoPorAnio(lista) {
+    function ordenarPorPopularidad(lista) {
+      const vistas = leerMapaVistas();
       return [...lista].sort((a, b) => {
+        const va = Number(vistas[a._slug] || a.vistas || 0), vb = Number(vistas[b._slug] || b.vistas || 0);
+        if (vb !== va) return vb - va;
         const aa = parseInt(a.anio, 10) || 0, ab = parseInt(b.anio, 10) || 0;
         if (ab !== aa) return ab - aa;
         return (a._ordenSheet ?? 0) - (b._ordenSheet ?? 0);
       });
-    }
-    function obtenerTop10AleatorioTemporal(lista, max = 10) {
-      const firmaActual = lista.map((p) => p._slug).join("|");
-      if (top10SesionCache && top10SesionCache.firma === firmaActual) {
-        return top10SesionCache.items;
-      }
-      const copia = [...lista];
-      for (let i = copia.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copia[i], copia[j]] = [copia[j], copia[i]];
-      }
-      const items = copia.slice(0, max);
-      top10SesionCache = { firma: firmaActual, items };
-      return items;
     }
     function firmaListaNormalizada(lista) { return lista.map(p => `${p._slug || obtenerSlug(p.titulo)}|${p.anio || ""}|${p.fecha || ""}|${(p.opciones || []).length}|${p.poster ? 1 : 0}`).join(";"); }
 
@@ -1098,7 +1090,7 @@
       let idx = 1;
       Object.entries(raw).forEach(([k, v]) => { const kn = limpiarClaveColumna(k), val = normalizarUrlEnlaceCatalogo(v); if (!val.startsWith("http") || ignoradas.has(kn) || (trailer && val === trailer)) return; opciones.push({ nombre: idx === 1 ? "Español Latino" : `Opción ${idx}`, url: val }); idx++; });
       const generosLista = extraerGenerosLista(mapa.categoria || mapa.genero || mapa.categorias || "");
-      return { titulo, poster: mapa.poster || mapa.portada || mapa.imagen || "", categoria: mapa.categoria || mapa.genero || "", anio: mapa.anio || mapa.ano || mapa.year || "", duracion: mapa.duracion || mapa.tiempo || "", sinopsis: mapa.sinopsis || mapa.descripcion || "", director: mapa.director || "", reparto: mapa.reparto || mapa.actores || "", fecha: mapa.fecha || "", trailer, opciones, _slug: obtenerSlug(titulo), _generosLista: generosLista, _generosNorm: generosLista.map(g => g.normalizado), _generosCanonicos: generosLista.map(g => g.original), _normTitulo: normalizarTextoBusqueda(titulo), _normCategoria: normalizarTextoBusqueda(mapa.categoria || "") };
+      return { titulo, poster: mapa.poster || mapa.portada || mapa.imagen || "", categoria: mapa.categoria || mapa.genero || "", anio: mapa.anio || mapa.ano || mapa.year || "", duracion: mapa.duracion || mapa.tiempo || "", sinopsis: mapa.sinopsis || mapa.descripcion || "", director: mapa.director || "", reparto: mapa.reparto || mapa.actores || "", fecha: mapa.fecha || "", vistas: Number(mapa.vistas || mapa.reproducciones || 0) || 0, trailer, opciones, _slug: obtenerSlug(titulo), _generosLista: generosLista, _generosNorm: generosLista.map(g => g.normalizado), _generosCanonicos: generosLista.map(g => g.original), _normTitulo: normalizarTextoBusqueda(titulo), _normCategoria: normalizarTextoBusqueda(mapa.categoria || "") };
     }
 
     function guardarCacheCatalogo(filas) { try { localStorage.setItem(STORAGE_CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), filas: filas.slice(0, 250) })); } catch (e) {} }
@@ -1121,7 +1113,7 @@
             <div>
               ${badgeHTML}
               <h1 class="hero-spotlight-title">${escaparHTML(p.titulo)}</h1>
-              <div class="hero-rating-row"><span class="hero-score-pill">${escaparHTML(formatearCalificacion(p))}</span>${chips}</div>
+              <div class="hero-rating-row"><span class="hero-score-pill">${escaparHTML(formatearCalificacionOMetricas(p))}</span>${chips}</div>
               <div class="hero-spotlight-meta">${escaparHTML([p.anio, p.duracion].filter(Boolean).join(" • "))}</div>
               <p class="hero-spotlight-desc">${escaparHTML(p.sinopsis || "")}</p>
               <div class="hero-spotlight-actions">
@@ -1139,28 +1131,22 @@
 
     function renderizarTop10Hoy() {
       const sec = document.getElementById("top10Section");
-      if (estaEnVistaDetalle() || !peliculas.length || soloGuardadosActivo || document.getElementById("buscador").value.trim() || document.getElementById("filtroCategoria").value || grupoSeleccionadoId) {
-        sec.style.display = "none";
-        return;
-      }
-      const top = obtenerTop10AleatorioTemporal(peliculas, 10);
+      if (estaEnVistaDetalle() || !peliculas.length || soloGuardadosActivo || document.getElementById("buscador").value.trim() || document.getElementById("filtroCategoria").value || grupoSeleccionadoId) { sec.style.display = "none"; return; }
+      const top = peliculas.slice(0, 10);
       sec.innerHTML = `
         <div class="top10-kicker">Tendencia hoy</div>
         <div class="top10-header"><h2 class="top10-title">Top 10 hoy</h2><button type="button" class="top10-browse-btn" onclick="irDockCatalogo()">Explorar todo ↗</button></div>
-        <div class="top10-carousel-wrap">
-          <div class="top10-track" id="top10Track">
-            ${top.map((p, i) => `
-              <article class="top10-card" onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">
-                <span class="top10-rank">${i + 1}</span>
-                <div class="top10-card-box">
-                  <img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer">
-                  <div class="top10-card-grad"></div>
-                  <div class="top10-card-label">${escaparHTML(p.titulo)}</div>
-                  <div class="top10-card-sub"><span>${escaparHTML(p.anio || "")}</span></div>
-                </div>
-              </article>`).join("")}
-          </div>
-          <button type="button" class="top10-arrow next" aria-label="Siguiente en Top 10" onclick="moverCarrusel('top10Track', 1)">›</button>
+        <div class="top10-track" id="top10Track">
+          ${top.map((p, i) => `
+            <article class="top10-card" onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">
+              <span class="top10-rank">${i + 1}</span>
+              <div class="top10-card-box">
+                <img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer">
+                <div class="top10-card-grad"></div>
+                <div class="top10-card-label">${escaparHTML(p.titulo)}</div>
+                <div class="top10-card-sub"><span>${escaparHTML(p.anio || "")}</span><span>${escaparHTML(formatearCalificacionOMetricas(p))}</span></div>
+              </div>
+            </article>`).join("")}
         </div>`;
       sec.style.display = "block";
     }
@@ -1169,6 +1155,7 @@
       const bar = document.getElementById("genrePillsBar"); if (estaEnVistaDetalle() || !peliculas.length) { bar.style.display = "none"; return; }
       let html = `<button type="button" class="genre-pill-box ${!grupoSeleccionadoId ? "active" : ""}" onclick="seleccionarGrupoGenero('')">Todos</button>`;
       GRUPOS_CATEGORIAS.forEach(g => { const count = peliculas.filter(p => (p._generosNorm || []).some(gn => g.claves.includes(gn))).length; if (!count) return; html += `<button type="button" class="genre-pill-box ${grupoSeleccionadoId === g.id ? "active" : ""}" onclick="seleccionarGrupoGenero('${g.id}')">${escaparHTML(g.titulo)}</button>`; });
+      html += `<button type="button" class="metric-toggle-btn" id="metricToggleBtn" onclick="alternarMetricaCalificacion()">${mostrarReproducciones ? "★ Ver estrellas" : "▶ Ver reproducciones"}</button>`;
       bar.innerHTML = html; bar.style.display = "flex";
     }
     function seleccionarGrupoGenero(id) { grupoSeleccionadoId = id; renderizarRecuadrosGeneros(); filtrar(); }
@@ -1187,7 +1174,7 @@
       const prevFirstSlug = heroSlides[0]?._slug || "", conOrden = lista.map((p, idx) => ({ ...p, _ordenSheet: idx }));
       heroSlides = obtenerDestacadosRecientes(conOrden, 4);
       if (heroSlides[0]?._slug && heroSlides[0]._slug !== prevFirstSlug) heroIndex = 0;
-      peliculas = ordenarCatalogoPorAnio(conOrden);
+      peliculas = ordenarPorPopularidad(conOrden);
       document.getElementById("loader").style.display = "none"; construirSelectorCategoriasAtomic(peliculas);
       if (!estaEnVistaDetalle()) { renderizarHeroSpotlight(); renderizarRecuadrosGeneros(); renderizarTop10Hoy(); }
       else if (esVivo && peliculaActual) { const act = peliculas.find(p => p._slug === peliculaActual._slug); if (act) { peliculaActual = act; actualizarVistaDetalleContenido(act, true); } }
@@ -1255,7 +1242,7 @@
       if (grupoSeleccionadoId && !texto && !catKey) {
         const grupo = GRUPOS_CATEGORIAS.find(g => g.id === grupoSeleccionadoId), pelisGrupo = peliculas.filter(p => (p._generosNorm || []).some(gn => grupo.claves.includes(gn)));
         bannerEl.style.display = "none"; verMasWrap.style.display = "none"; gridEl.style.display = "none";
-        rowsEl.innerHTML = `<div id="section-${grupo.id}"><div class="row-section-header"><h3 class="row-section-title">${escaparHTML(grupo.titulo)}</h3><span class="row-section-sub">${grupo.subtitulo} • ${pelisGrupo.length} títulos</span></div><div class="carousel-wrap"><button type="button" class="carousel-arrow prev" onclick="moverCarrusel('track-${grupo.id}', -1)">‹</button><div class="row-track" id="track-${grupo.id}">${pelisGrupo.map((p, idx) => `<article class="card"${atributosClipTarjeta(p)} onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">${renderBadgeNovedadHTML(p, "grid")}<div class="card-poster-wrap"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${idx < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer"></div><div class="card-info"><div class="card-title">${escaparHTML(p.titulo)}</div><div class="card-rating">${escaparHTML(formatearCalificacion(p))}</div><div class="card-meta">${escaparHTML(p.anio || "")}</div></div></article>`).join("")}</div><button type="button" class="carousel-arrow next" onclick="moverCarrusel('track-${grupo.id}', 1)">›</button></div></div>`;
+        rowsEl.innerHTML = `<div id="section-${grupo.id}"><div class="row-section-header"><h3 class="row-section-title">${escaparHTML(grupo.titulo)}</h3><span class="row-section-sub">${grupo.subtitulo} • ${pelisGrupo.length} títulos</span></div><div class="carousel-wrap"><button type="button" class="carousel-arrow prev" onclick="moverCarrusel('track-${grupo.id}', -1)">‹</button><div class="row-track" id="track-${grupo.id}">${pelisGrupo.map((p, idx) => `<article class="card"${atributosClipTarjeta(p)} onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">${renderBadgeNovedadHTML(p, "grid")}<div class="card-poster-wrap"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${idx < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer"></div><div class="card-info"><div class="card-title">${escaparHTML(p.titulo)}</div><div class="card-rating">${escaparHTML(formatearCalificacionOMetricas(p))}</div><div class="card-meta">${escaparHTML(p.anio || "")}</div></div></article>`).join("")}</div><button type="button" class="carousel-arrow next" onclick="moverCarrusel('track-${grupo.id}', 1)">›</button></div></div>`;
         rowsEl.style.display = "flex"; hidratarMiniAvancesNovedades(); return;
       }
       rowsEl.style.display = "none";
@@ -1275,7 +1262,7 @@
       cont.innerHTML = lista.map((item, idx) => {
         const p = item.pelicula || item;
         const badgeHTML = p._slug === heroActivoSlug ? "" : renderBadgeNovedadHTML(p, "grid");
-        return `<article class="card"${atributosClipTarjeta(p)} onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">${badgeHTML}<div class="card-poster-wrap"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${idx < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer"></div><div class="card-info"><div class="card-title">${escaparHTML(p.titulo)}</div><div class="card-rating">${escaparHTML(formatearCalificacion(p))}</div><div class="card-meta">${escaparHTML([p.anio, (p._generosCanonicos || []).slice(0, 2).join(" · ")].filter(Boolean).join(" • "))}</div>${item.esVinculada ? '<span class="card-linked-badge">Vinculada</span>' : ""}</div></article>`;
+        return `<article class="card"${atributosClipTarjeta(p)} onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">${badgeHTML}<div class="card-poster-wrap"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${idx < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer"></div><div class="card-info"><div class="card-title">${escaparHTML(p.titulo)}</div><div class="card-rating">${escaparHTML(formatearCalificacionOMetricas(p))}</div><div class="card-meta">${escaparHTML([p.anio, (p._generosCanonicos || []).slice(0, 2).join(" · ")].filter(Boolean).join(" • "))}</div>${item.esVinculada ? '<span class="card-linked-badge">Vinculada</span>' : ""}</div></article>`;
       }).join("");
       hidratarMiniAvancesNovedades();
     }
@@ -1285,13 +1272,13 @@
       document.title = `${p.titulo} — CineStream`; const poster = normalizarUrlPoster(p.poster);
       document.getElementById("dPoster").src = poster; document.getElementById("heroBackdrop").style.backgroundImage = `url('${poster}')`;
       actualizarFondoBlurReproductor(p.poster); document.getElementById("dTitulo").textContent = p.titulo;
-      document.getElementById("dMetaRow").innerHTML = [`<span>${escaparHTML(calcularEstrellas(p))}</span>`, p.anio ? `<span>• ${escaparHTML(p.anio)}</span>` : "", p.duracion ? `<span>• ${escaparHTML(p.duracion)}</span>` : "", ...(p._generosLista || []).map(g => `<button type="button" class="meta-badge-btn" onclick="filtrarPorGeneroDesdeDetalle('${escaparHTML(g.normalizado)}')">${escaparHTML(g.original)}</button>`)].filter(Boolean).join("");
+      document.getElementById("dMetaRow").innerHTML = [`<span>${escaparHTML(calcularEstrellas(p))}</span>`, `<span>• ${escaparHTML(obtenerTotalVistas(p).toLocaleString("es-ES"))} reprod.</span>`, p.anio ? `<span>• ${escaparHTML(p.anio)}</span>` : "", p.duracion ? `<span>• ${escaparHTML(p.duracion)}</span>` : "", ...(p._generosLista || []).map(g => `<button type="button" class="meta-badge-btn" onclick="filtrarPorGeneroDesdeDetalle('${escaparHTML(g.normalizado)}')">${escaparHTML(g.original)}</button>`)].filter(Boolean).join("");
       document.getElementById("dSinopsis").textContent = p.sinopsis || "";
       document.getElementById("dCredits").innerHTML = (p.director ? `<div style="margin-bottom:8px;"><div class="credit-label">Dirección</div><div>${escaparHTML(p.director)}</div></div>` : "") + (p.reparto ? `<div><div class="credit-label">Reparto</div><div>${escaparHTML(p.reparto)}</div></div>` : "");
       actualizarBotonGuardarDetalle(); renderizarBotonesOpciones(p, mantener); renderizarRecomendaciones(p);
     }
     function abrirDetalle(p, push = true) {
-      guardarProgresoActual(); cerrarDropdownBusqueda(); clearInterval(heroTimer);
+      guardarProgresoActual(); cerrarDropdownBusqueda(); registrarVistaPelicula(p._slug); clearInterval(heroTimer);
       peliculaActual = p; opcionActivaNombre = ""; opcionActivaUrl = ""; document.body.classList.add("in-detail-view");
       if (push) history.pushState({ slug: p._slug }, "", `${window.location.pathname}?p=${encodeURIComponent(p._slug)}`);
       document.getElementById("controlesCatalogo").classList.add("detail-mode"); document.getElementById("heroSpotlight").style.display = "none"; document.getElementById("genrePillsBar").style.display = "none"; document.getElementById("top10Section").style.display = "none";
@@ -1553,5 +1540,6 @@
   </script>
 </body>
 </html>
+
 
 
