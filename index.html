@@ -327,12 +327,12 @@
     .card-linked-badge { align-self: flex-start; margin-top: 2px; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(229, 193, 88, 0.3); }
 
     .upcoming-section-wrap {
-      max-width: 1360px; margin: 8px auto 26px;
+      max-width: 1360px; margin: 16px auto 28px;
       padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
       display: none;
     }
     .upcoming-panel {
-      border-radius: 24px; padding: 20px;
+      border-radius: 24px; padding: 22px;
       background: linear-gradient(135deg, rgba(10, 22, 42, 0.96) 0%, rgba(16, 22, 34, 0.94) 55%, rgba(8, 36, 56, 0.88) 100%);
       border: 1px solid rgba(56, 189, 248, 0.42); box-shadow: 0 20px 48px rgba(2, 6, 23, 0.65);
     }
@@ -618,7 +618,7 @@
     <div class="upcoming-panel">
       <div class="upcoming-header">
         <h2 class="upcoming-title">Próximos estrenos</h2>
-        <span class="upcoming-sub" id="upcomingSubtitle">Tráilers y recordatorios</span>
+        <span class="upcoming-sub" id="upcomingSubtitle">Fechas desde hoja Peliculas (YYYY/MM/DD) • Tráilers y recordatorios</span>
       </div>
       <div class="upcoming-grid" id="upcomingGrid"></div>
     </div>
@@ -805,8 +805,15 @@
 
     function estaEnVistaDetalle() { return document.getElementById("vistaDetalle")?.style.display === "block"; }
 
+    function obtenerAnioVisual(p) {
+      const info = typeof window.parsearFechaEstrenoHoja === "function" ? window.parsearFechaEstrenoHoja(p?.anio) : null;
+      if (info?.esFechaCompleta && info.anioNum) return String(info.anioNum);
+      const m = String(p?.anio || "").match(/\b(19|20)\d{2}\b/);
+      return m ? m[0] : (p?.anio || "");
+    }
+
     function calcularEstrellas(p) {
-      const anioNum = parseInt(p?.anio, 10) || 2024;
+      const anioNum = parseInt(obtenerAnioVisual(p), 10) || 2024;
       const hash = (p?._slug || "").split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
       const stars = Math.min(5, Math.max(3, 3 + ((hash + anioNum) % 3)));
       return "★".repeat(stars) + "☆".repeat(5 - stars);
@@ -941,7 +948,8 @@
       if (!valor) return 0; if (typeof valor === "number" && Number.isFinite(valor)) return valor;
       const str = valor.toString().trim(), num = Number(str);
       if (/^\d{11,13}$/.test(str) && Number.isFinite(num)) return num;
-      const parsed = Date.parse(str); return Number.isFinite(parsed) ? parsed : 0;
+      const normSlash = str.replace(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/, (_, y, m, d) => `${y}-${m.padStart(2,"0")}-${d.padStart(2,"0")}`);
+      const parsed = Date.parse(normSlash); return Number.isFinite(parsed) ? parsed : 0;
     }
     function limpiarClavesHeroAntiguas() { LEGACY_HERO_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); }
     function leerEstadoHero() {
@@ -1013,7 +1021,7 @@
 
     function ordenarCatalogoPorAnio(lista) {
       return [...lista].sort((a, b) => {
-        const aa = parseInt(a.anio, 10) || 0, ab = parseInt(b.anio, 10) || 0;
+        const aa = parseInt(obtenerAnioVisual(a), 10) || 0, ab = parseInt(obtenerAnioVisual(b), 10) || 0;
         if (ab !== aa) return ab - aa;
         return (a._ordenSheet ?? 0) - (b._ordenSheet ?? 0);
       });
@@ -1260,7 +1268,7 @@
               ${badgeHTML}
               <h1 class="hero-spotlight-title">${escaparHTML(p.titulo)}</h1>
               <div class="hero-rating-row"><span class="hero-score-pill">${escaparHTML(formatearCalificacion(p))}</span>${chips}</div>
-              <div class="hero-spotlight-meta">${escaparHTML([p.anio, p.duracion].filter(Boolean).join(" • "))}</div>
+              <div class="hero-spotlight-meta">${escaparHTML([obtenerAnioVisual(p), p.duracion].filter(Boolean).join(" • "))}</div>
               <p class="hero-spotlight-desc">${escaparHTML(p.sinopsis || "")}</p>
               <div class="hero-spotlight-actions">
                 <button type="button" class="btn-light-play" onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">▶ Reproducir</button>
@@ -1294,7 +1302,7 @@
                   <img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer">
                   <div class="top10-card-grad"></div>
                   <div class="top10-card-label">${escaparHTML(p.titulo)}</div>
-                  <div class="top10-card-sub"><span>${escaparHTML(p.anio || "")}</span></div>
+                  <div class="top10-card-sub"><span>${escaparHTML(obtenerAnioVisual(p))}</span></div>
                 </div>
               </article>`).join("")}
           </div>
@@ -1357,7 +1365,7 @@
     function buscarPeliculasYVinculadas(texto) { const nq = normalizarTextoBusqueda(texto), cq = nq.replace(/\s+/g, ""); if (!nq) return { combinadas: [] }; const directas = [], slugs = new Set(); peliculas.forEach(p => { const tn = p._normTitulo, tc = tn.replace(/\s+/g, ""), cn = p._normCategoria; let pts = 0; if (tn.startsWith(nq) || (cq.length >= 3 && tc.startsWith(cq))) pts += 120; else if (tn.includes(nq) || (cq.length >= 3 && tc.includes(cq))) pts += 95; else if (cn.includes(nq)) pts += 55; if (pts > 0) { directas.push({ pelicula: p, pts, esVinculada: false }); slugs.add(p._slug); } }); const gens = new Set(); directas.forEach(d => (d.pelicula._generosNorm || []).forEach(g => gens.add(g))); const vinculadas = []; peliculas.forEach(p => { if (slugs.has(p._slug)) return; const c = (p._generosLista || []).filter(g => gens.has(g.normalizado)); if (c.length) vinculadas.push({ pelicula: p, pts: c.length, esVinculada: true }); }); return { combinadas: [...directas, ...vinculadas] }; }
     function actualizarEstadoVisualInputBusqueda() { document.getElementById("searchForm").classList.toggle("has-text", Boolean(document.getElementById("buscador").value.trim())); }
     function cerrarDropdownBusqueda() { document.getElementById("searchDropdown").classList.remove("open"); }
-    function renderizarDropdownBusqueda() { const texto = document.getElementById("buscador").value.trim(); actualizarEstadoVisualInputBusqueda(); if (!texto) { cerrarDropdownBusqueda(); return; } const { combinadas } = buscarPeliculasYVinculadas(texto), listEl = document.getElementById("searchDropdownList"); if (!combinadas.length) { listEl.innerHTML = `<div class="search-dropdown-empty">Sin coincidencias.</div>`; document.getElementById("searchDropdownFooter").style.display = "none"; document.getElementById("searchDropdown").classList.add("open"); return; } listEl.innerHTML = ""; combinadas.slice(0, LIMITE_DROPDOWN).forEach(item => { const p = item.pelicula, b = document.createElement("button"); b.type = "button"; b.className = "search-dropdown-item"; b.innerHTML = `<img src="${escaparHTML(normalizarUrlPoster(p.poster))}" referrerpolicy="no-referrer"><div class="search-dropdown-info"><div class="search-dropdown-title">${escaparHTML(p.titulo)}</div><div class="search-dropdown-meta"><span>${escaparHTML(p.anio || "")}</span>${item.esVinculada ? '<span class="search-link-tag">Vinculada</span>' : ""}</div></div>`; b.onclick = () => { cerrarDropdownBusqueda(); abrirDetalle(p, true); }; listEl.appendChild(b); }); document.getElementById("dropdownVerMasCount").textContent = `(${combinadas.length})`; document.getElementById("searchDropdownFooter").style.display = "block"; document.getElementById("searchDropdown").classList.add("open"); }
+    function renderizarDropdownBusqueda() { const texto = document.getElementById("buscador").value.trim(); actualizarEstadoVisualInputBusqueda(); if (!texto) { cerrarDropdownBusqueda(); return; } const { combinadas } = buscarPeliculasYVinculadas(texto), listEl = document.getElementById("searchDropdownList"); if (!combinadas.length) { listEl.innerHTML = `<div class="search-dropdown-empty">Sin coincidencias.</div>`; document.getElementById("searchDropdownFooter").style.display = "none"; document.getElementById("searchDropdown").classList.add("open"); return; } listEl.innerHTML = ""; combinadas.slice(0, LIMITE_DROPDOWN).forEach(item => { const p = item.pelicula, b = document.createElement("button"); b.type = "button"; b.className = "search-dropdown-item"; b.innerHTML = `<img src="${escaparHTML(normalizarUrlPoster(p.poster))}" referrerpolicy="no-referrer"><div class="search-dropdown-info"><div class="search-dropdown-title">${escaparHTML(p.titulo)}</div><div class="search-dropdown-meta"><span>${escaparHTML(obtenerAnioVisual(p))}</span>${item.esVinculada ? '<span class="search-link-tag">Vinculada</span>' : ""}</div></div>`; b.onclick = () => { cerrarDropdownBusqueda(); abrirDetalle(p, true); }; listEl.appendChild(b); }); document.getElementById("dropdownVerMasCount").textContent = `(${combinadas.length})`; document.getElementById("searchDropdownFooter").style.display = "block"; document.getElementById("searchDropdown").classList.add("open"); }
     function manejarTeclasBusqueda(e) { if (e.key === "Escape") cerrarDropdownBusqueda(); }
     function alEscribirBusqueda() { limiteCatalogoVisible = PASO_CATALOGO_VER_MAS; renderizarDropdownBusqueda(); clearTimeout(searchDebounceTimer); searchDebounceTimer = setTimeout(() => { if (!estaEnVistaDetalle()) filtrar(); }, 110); }
     function alEnfocarBusqueda() { if (document.getElementById("buscador").value.trim()) renderizarDropdownBusqueda(); }
@@ -1393,7 +1401,7 @@
       if (grupoSeleccionadoId && !texto && !catKey) {
         const grupo = GRUPOS_CATEGORIAS.find(g => g.id === grupoSeleccionadoId), pelisGrupo = peliculas.filter(p => (p._generosNorm || []).some(gn => grupo.claves.includes(gn)));
         bannerEl.style.display = "none"; verMasWrap.style.display = "none"; gridEl.style.display = "none";
-        rowsEl.innerHTML = `<div id="section-${grupo.id}"><div class="row-section-header"><h3 class="row-section-title">${escaparHTML(grupo.titulo)}</h3><span class="row-section-sub">${grupo.subtitulo} • ${pelisGrupo.length} títulos</span></div><div class="carousel-wrap"><button type="button" class="carousel-arrow prev" onclick="moverCarrusel('track-${grupo.id}', -1)">‹</button><div class="row-track" id="track-${grupo.id}">${pelisGrupo.map((p, idx) => `<article class="card"${atributosClipTarjeta(p)} onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">${renderBadgeNovedadHTML(p, "grid")}<div class="card-poster-wrap"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${idx < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer"></div><div class="card-info"><div class="card-title">${escaparHTML(p.titulo)}</div><div class="card-rating">${escaparHTML(formatearCalificacion(p))}</div><div class="card-meta">${escaparHTML(p.anio || "")}</div></div></article>`).join("")}</div><button type="button" class="carousel-arrow next" onclick="moverCarrusel('track-${grupo.id}', 1)">›</button></div></div>`;
+        rowsEl.innerHTML = `<div id="section-${grupo.id}"><div class="row-section-header"><h3 class="row-section-title">${escaparHTML(grupo.titulo)}</h3><span class="row-section-sub">${grupo.subtitulo} • ${pelisGrupo.length} títulos</span></div><div class="carousel-wrap"><button type="button" class="carousel-arrow prev" onclick="moverCarrusel('track-${grupo.id}', -1)">‹</button><div class="row-track" id="track-${grupo.id}">${pelisGrupo.map((p, idx) => `<article class="card"${atributosClipTarjeta(p)} onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">${renderBadgeNovedadHTML(p, "grid")}<div class="card-poster-wrap"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${idx < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer"></div><div class="card-info"><div class="card-title">${escaparHTML(p.titulo)}</div><div class="card-rating">${escaparHTML(formatearCalificacion(p))}</div><div class="card-meta">${escaparHTML(obtenerAnioVisual(p))}</div></div></article>`).join("")}</div><button type="button" class="carousel-arrow next" onclick="moverCarrusel('track-${grupo.id}', 1)">›</button></div></div>`;
         rowsEl.style.display = "flex"; hidratarMiniAvancesNovedades(); return;
       }
       rowsEl.style.display = "none";
@@ -1413,7 +1421,7 @@
       cont.innerHTML = lista.map((item, idx) => {
         const p = item.pelicula || item;
         const badgeHTML = p._slug === heroActivoSlug ? "" : renderBadgeNovedadHTML(p, "grid");
-        return `<article class="card"${atributosClipTarjeta(p)} onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">${badgeHTML}<div class="card-poster-wrap"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${idx < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer"></div><div class="card-info"><div class="card-title">${escaparHTML(p.titulo)}</div><div class="card-rating">${escaparHTML(formatearCalificacion(p))}</div><div class="card-meta">${escaparHTML([p.anio, (p._generosCanonicos || []).slice(0, 2).join(" · ")].filter(Boolean).join(" • "))}</div>${item.esVinculada ? '<span class="card-linked-badge">Vinculada</span>' : ""}</div></article>`;
+        return `<article class="card"${atributosClipTarjeta(p)} onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')">${badgeHTML}<div class="card-poster-wrap"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" alt="${escaparHTML(p.titulo)}" loading="${idx < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer"></div><div class="card-info"><div class="card-title">${escaparHTML(p.titulo)}</div><div class="card-rating">${escaparHTML(formatearCalificacion(p))}</div><div class="card-meta">${escaparHTML([obtenerAnioVisual(p), (p._generosCanonicos || []).slice(0, 2).join(" · ")].filter(Boolean).join(" • "))}</div>${item.esVinculada ? '<span class="card-linked-badge">Vinculada</span>' : ""}</div></article>`;
       }).join("");
       hidratarMiniAvancesNovedades();
     }
@@ -1423,7 +1431,8 @@
       document.title = `${p.titulo} — CineStream`; const poster = normalizarUrlPoster(p.poster);
       document.getElementById("dPoster").src = poster; document.getElementById("heroBackdrop").style.backgroundImage = `url('${poster}')`;
       actualizarFondoBlurReproductor(p.poster); document.getElementById("dTitulo").textContent = p.titulo;
-      document.getElementById("dMetaRow").innerHTML = [`<span>${escaparHTML(calcularEstrellas(p))}</span>`, p.anio ? `<span>• ${escaparHTML(p.anio)}</span>` : "", p.duracion ? `<span>• ${escaparHTML(p.duracion)}</span>` : "", ...(p._generosLista || []).map(g => `<button type="button" class="meta-badge-btn" onclick="filtrarPorGeneroDesdeDetalle('${escaparHTML(g.normalizado)}')">${escaparHTML(g.original)}</button>`)].filter(Boolean).join("");
+      const anioTxt = obtenerAnioVisual(p);
+      document.getElementById("dMetaRow").innerHTML = [`<span>${escaparHTML(calcularEstrellas(p))}</span>`, anioTxt ? `<span>• ${escaparHTML(anioTxt)}</span>` : "", p.duracion ? `<span>• ${escaparHTML(p.duracion)}</span>` : "", ...(p._generosLista || []).map(g => `<button type="button" class="meta-badge-btn" onclick="filtrarPorGeneroDesdeDetalle('${escaparHTML(g.normalizado)}')">${escaparHTML(g.original)}</button>`)].filter(Boolean).join("");
       document.getElementById("dSinopsis").textContent = p.sinopsis || "";
       document.getElementById("dCredits").innerHTML = (p.director ? `<div style="margin-bottom:8px;"><div class="credit-label">Dirección</div><div>${escaparHTML(p.director)}</div></div>` : "") + (p.reparto ? `<div><div class="credit-label">Reparto</div><div>${escaparHTML(p.reparto)}</div></div>` : "");
       actualizarBotonGuardarDetalle(); renderizarBotonesOpciones(p, mantener); renderizarRecomendaciones(p);
@@ -1506,7 +1515,7 @@
     function mostrarDialogoContinuar(seg) { tiempoGuardadoPendiente = seg; document.getElementById("resumePromptText").textContent = `¿Deseas continuar viendo desde el ${formatearSegundosHMS(seg)}?`; resumeOverlayEl.classList.add("open"); }
     function confirmarContinuarProgreso() { const d = tiempoGuardadoPendiente; ocultarDialogoContinuar(); videoEl.currentTime = d; intentarReproduccionManual(); }
     function reiniciarDesdeCero() { const k = claveProgresoActual; ocultarDialogoContinuar(); const m = leerMapaProgreso(); delete m[k]; escribirMapaProgreso(m); videoEl.currentTime = 0; intentarReproduccionManual(); }
-    function renderizarRecomendaciones(base) { const panel = document.getElementById("panelRecomendaciones"), grid = document.getElementById("gridRecomendaciones"), setBase = new Set(base._generosNorm || []); const recs = peliculas.filter(o => o._slug !== base._slug).map(o => ({ p: o, c: (o._generosLista || []).filter(g => setBase.has(g.normalizado)) })).filter(x => x.c.length).sort((a, b) => b.c.length - a.c.length).slice(0, 3); if (!recs.length) { panel.style.display = "none"; return; } grid.innerHTML = recs.map(({ p, c }) => `<article class="rec-card" onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><div class="rec-card-title">${escaparHTML(p.titulo)}</div><div class="rec-card-meta">${escaparHTML(p.anio || "")}</div><div class="rec-card-genre">${escaparHTML(c.map(g => g.original).join(" · "))}</div></div></article>`).join(""); panel.style.display = "flex"; }
+    function renderizarRecomendaciones(base) { const panel = document.getElementById("panelRecomendaciones"), grid = document.getElementById("gridRecomendaciones"), setBase = new Set(base._generosNorm || []); const recs = peliculas.filter(o => o._slug !== base._slug).map(o => ({ p: o, c: (o._generosLista || []).filter(g => setBase.has(g.normalizado)) })).filter(x => x.c.length).sort((a, b) => b.c.length - a.c.length).slice(0, 3); if (!recs.length) { panel.style.display = "none"; return; } grid.innerHTML = recs.map(({ p, c }) => `<article class="rec-card" onclick="abrirDetallePorSlug('${escaparHTML(p._slug)}')"><img src="${escaparHTML(normalizarUrlPoster(p.poster))}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><div class="rec-card-title">${escaparHTML(p.titulo)}</div><div class="rec-card-meta">${escaparHTML(obtenerAnioVisual(p))}</div><div class="rec-card-genre">${escaparHTML(c.map(g => g.original).join(" · "))}</div></div></article>`).join(""); panel.style.display = "flex"; }
 
     function togglePlay() { if (!resumeOverlayEl.classList.contains("open")) (videoEl.paused ? intentarReproduccionManual() : videoEl.pause()); }
     function actualizarBotonPlay(r) { document.getElementById("playPauseBtn").textContent = r ? "❚❚" : "▶"; document.getElementById("centerPlayBtn").textContent = r ? "❚❚" : "▶"; }
@@ -1583,26 +1592,52 @@
       }
       window.toggleRecordatorioEstreno = toggleRecordatorio;
 
-      function parsearEstrenoColumnaAnio(anioRaw) {
+      function parsearFechaEstrenoHoja(anioRaw) {
         const txt = (anioRaw || "").toString().trim();
+        if (!txt) return { esEstreno: false, esFechaCompleta: false, diffDias: 0, texto: "", anioNum: 0 };
+
         const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
 
-        let m = txt.match(/^ESTRENO:(\d{4}-\d{2}-\d{2})$/i);
+        let m = txt.match(/^(?:ESTRENO:)?(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/i);
+        if (!m) {
+          const lat = txt.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+          if (lat) m = [txt, lat[3], lat[2], lat[1]];
+        }
         if (m) {
-          const fecha = new Date(`${m[1]}T00:00:00`);
-          if (!Number.isNaN(fecha.getTime())) {
+          const anioNum = parseInt(m[1], 10);
+          const mesNum = parseInt(m[2], 10);
+          const diaNum = parseInt(m[3], 10);
+          const fecha = new Date(anioNum, mesNum - 1, diaNum);
+          if (!Number.isNaN(fecha.getTime()) && fecha.getFullYear() === anioNum && fecha.getMonth() === mesNum - 1 && fecha.getDate() === diaNum) {
             const diffDias = Math.ceil((fecha - hoy) / MS_DIA);
             const etiqueta = fecha.toLocaleDateString("es-EC", { day: "numeric", month: "long" });
-            return { esEstreno: true, diffDias, texto: diffDias > 0 ? `Estreno ${etiqueta}` : "Disponible hoy" };
+            return {
+              esEstreno: true,
+              esFechaCompleta: true,
+              anioNum,
+              fechaMs: fecha.getTime(),
+              diffDias,
+              texto: diffDias > 0 ? `Estreno ${etiqueta}` : "Disponible hoy"
+            };
           }
         }
+
         m = txt.match(/^ESTRENO_EN:(\d+)$/i);
         if (m) {
           const diffDias = parseInt(m[1], 10);
-          return { esEstreno: true, diffDias, texto: diffDias > 0 ? `Estreno en ${diffDias} ${diffDias === 1 ? "día" : "días"}` : "Disponible hoy" };
+          return {
+            esEstreno: true,
+            esFechaCompleta: false,
+            anioNum: hoy.getFullYear(),
+            fechaMs: hoy.getTime() + diffDias * MS_DIA,
+            diffDias,
+            texto: diffDias > 0 ? `Estreno en ${diffDias} ${diffDias === 1 ? "día" : "días"}` : "Disponible hoy"
+          };
         }
-        return { esEstreno: false, diffDias: 0, texto: "" };
+
+        return { esEstreno: false, esFechaCompleta: false, diffDias: 0, texto: "", anioNum: 0 };
       }
+      window.parsearFechaEstrenoHoja = parsearFechaEstrenoHoja;
 
       function renderizarProximosEstrenos() {
         const sec = document.getElementById("upcomingSection");
@@ -1617,7 +1652,7 @@
         const pendientes = [];
 
         peliculas.forEach((p) => {
-          const info = parsearEstrenoColumnaAnio(p.anio);
+          const info = parsearFechaEstrenoHoja(p.anio);
           if (!info.esEstreno) return;
 
           if (info.diffDias > 0) {
@@ -1634,10 +1669,11 @@
                 guardarEstadoHero(estado);
               }
             }
-            if (/^ESTRENO/i.test(p.anio)) p.anio = String(new Date().getFullYear());
+            if (info.anioNum) p.anio = String(info.anioNum);
           }
         });
 
+        pendientes.sort((a, b) => a.info.diffDias - b.info.diffDias || (a.p._ordenSheet ?? 0) - (b.p._ordenSheet ?? 0));
         const fifo = pendientes.slice(0, 4);
         if (!fifo.length) {
           sec.style.display = "none";
@@ -1691,6 +1727,7 @@
   </script>
 </body>
 </html>
+
 
 
 
